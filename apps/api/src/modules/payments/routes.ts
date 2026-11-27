@@ -46,8 +46,9 @@ export function paymentRoutes(ctx: Ctx) {
       if (dup.rowCount === 0) return "duplicate";
       const s = (await tx.query("SELECT * FROM shipments WHERE carrier=$1 AND tracking_number=$2 FOR UPDATE", [b.data.carrier, b.data.trackingNumber])).rows[0];
       if (!s) {
-        await tx.query("UPDATE webhook_events SET status='ignored', error='unknown shipment' WHERE id=$1", [dup.rows[0].id]);
-        return "ignored";
+        // The callback can beat our own commit of the shipment. Do NOT consume the dedupe slot: roll back and let
+        // the carrier retry the same event id once the shipment exists.
+        throw new AppError(409, "SHIPMENT_NOT_FOUND_YET", "Shipment not known yet; retry later");
       }
       await tx.query("INSERT INTO shipping_events(shipment_id,provider_event_id,status) VALUES ($1,$2,$3)", [s.id, b.id, b.data.status]);
       if (SHIP_RANK[b.data.status]! < SHIP_RANK[s.status]!) { // out-of-order/late event: record but never move backwards

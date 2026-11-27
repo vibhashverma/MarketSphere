@@ -127,7 +127,17 @@ export async function createRefund(ctx: Ctx, r: RefundInput) {
     const p = (await tx.query("SELECT * FROM payments WHERE id=$1 FOR UPDATE", [r.paymentId])).rows[0];
     if (!p) throw notFound("Payment not found");
     const existing = (await tx.query("SELECT * FROM refunds WHERE payment_id=$1 AND idempotency_key=$2", [r.paymentId, r.idempotencyKey])).rows[0];
-    if (existing) return { refund: existing, replayed: true, payment: p };
+    if (existing) {
+      if (existing.amount_cents !== r.amountCents) throw unprocessable("IDEMPOTENCY_KEY_REUSED", "This Idempotency-Key was already used with a different amount");
+      if (existing.status === "completed") return { refund: existing, replayed: true, payment: p };
+      if (existing.status === "pending") return { refund: existing, replayed: false, payment: p }; // crashed mid-flight: resume, provider call is idempotent
+      // previously failed: retry with the SAME refund id (=> same provider idempotency key), re-reserving capacity
+      if (r.amountCents > p.amount_cents - p.refunded_cents) throw unprocessable("REFUND_EXCEEDS_PAYMENT", "Refund exceeds remaining refundable amount", { refundable: p.amount_cents - p.refunded_cents });
+      const again = (await tx.query("UPDATE refunds SET status='pending' WHERE id=$1 RETURNING *", [existing.id])).rows[0];
+      const nr = p.refunded_cents + r.amountCents;
+      await tx.query("UPDATE payments SET refunded_cents=$2, status=$3 WHERE id=$1", [p.id, nr, nr === p.amount_cents ? "refunded" : "partially_refunded"]);
+      return { refund: again, replayed: false, payment: p };
+    }
     if (!["captured", "partially_refunded"].includes(p.status)) throw conflict("PAYMENT_NOT_REFUNDABLE", `Payment is ${p.status}`);
     if (r.amountCents <= 0) throw unprocessable("INVALID_AMOUNT", "Refund amount must be positive");
     if (r.amountCents > p.amount_cents - p.refunded_cents) throw unprocessable("REFUND_EXCEEDS_PAYMENT", "Refund exceeds remaining refundable amount", { refundable: p.amount_cents - p.refunded_cents });
@@ -142,16 +152,17 @@ export async function createRefund(ctx: Ctx, r: RefundInput) {
   if (step1.replayed) return { ...step1.refund, replayed: true };
 
   try {
+    // provider key is derived from the refund row id, so every retry of the same logical refund is deduplicated by the provider
     const key = `refund:${step1.refund.id}`;
     await withRetry(() => ctx.providers.payments.refund({ providerPaymentId: step1.payment.provider_payment_id, amountCents: r.amountCents, idempotencyKey: key }), { attempts: 3 });
   } catch (e) {
     await withTx(ctx.db, async (tx) => {
-      await tx.query("UPDATE refunds SET status='failed' WHERE id=$1", [step1.refund.id]);
+      await tx.query("UPDATE refunds SET status='failed' WHERE id=$1 AND status='pending'", [step1.refund.id]);
       const p = (await tx.query("SELECT * FROM payments WHERE id=$1 FOR UPDATE", [r.paymentId])).rows[0];
       const back = p.refunded_cents - r.amountCents;
       await tx.query("UPDATE payments SET refunded_cents=$2, status=$3 WHERE id=$1", [p.id, back, back === 0 ? "captured" : "partially_refunded"]);
     });
-    throw conflict("REFUND_PROVIDER_FAILED", "Refund could not be completed with the payment provider; it was rolled back and can be retried");
+    throw conflict("REFUND_PROVIDER_FAILED", "Refund could not be completed with the payment provider; it was rolled back and can be retried with the same Idempotency-Key");
   }
   const done = await withTx(ctx.db, async (tx) => {
     const row = (await tx.query("UPDATE refunds SET status='completed' WHERE id=$1 RETURNING *", [step1.refund.id])).rows[0];
