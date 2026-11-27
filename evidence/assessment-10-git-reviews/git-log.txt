@@ -1,0 +1,15 @@
+*   daae839 (HEAD -> develop, tag: v1.0.0, main) Merge feat/docs-evidence into develop
+|\  
+| * c0715e7 (feat/docs-evidence) docs: architecture, security, testing, deployment, incidents, limitations, final report; evidence and samples
+|/  
+* accafb9 chore(infra): Docker images + compose (dev/prod), CI/CD + rollback workflows, deploy/backup scripts, ruff, optional Redis rate limiting
+* 4b0dec9 fix(incidents): resumable idempotent refunds, shipping callback race, description trigram index; incident regression tests
+* 16d1bd6 feat(docs): OpenAPI + Swagger UI + Postman generated from drift-tested endpoint table; metrics; lazy reservation expiry
+* af0b5d8 test(web): RTL unit tests, Playwright E2E (6 journeys); fix auth hydration race and stale refresh slot
+* cbf3a9b feat(web): storefront, seller, warehouse, support and admin portals on real API
+* 2405a66 feat(discovery): recommendation + pricing integration with timeouts and honest fallbacks
+* 44cabd6 feat(python): pricing/commission engine, feed processing, explainable recommendations, tests, benchmark
+* 00b5b4b test(api): lifecycle, security, catalog/inventory suites (53 tests)
+* ccf5257 feat(commerce): catalog, cart, checkout, reservation engine, payments, returns, settlements, worker + capstone tests
+* d594434 feat(auth): schema migration, auth with refresh rotation, RBAC, audit, tests
+* 87cc7b0 chore: initialize monorepo (api, web, worker, recommendation, shared packages)
