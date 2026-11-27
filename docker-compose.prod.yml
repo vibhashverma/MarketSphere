@@ -1,0 +1,35 @@
+# Production overlay:  docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d
+# Adds a Caddy reverse proxy (automatic HTTPS + asset caching) and removes every host-published port except 80/443.
+services:
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment:
+      SITE_DOMAIN: ${SITE_DOMAIN:?set SITE_DOMAIN (e.g. shop.example.com)}
+      ACME_EMAIL: ${ACME_EMAIL:?set ACME_EMAIL}
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [web, api]
+    networks: [edge]
+
+  api:
+    ports: !reset []
+    environment:
+      NODE_ENV: production
+      PUBLIC_API_URL: https://${SITE_DOMAIN}
+      WEB_ORIGIN: https://${SITE_DOMAIN}
+  web:
+    ports: !reset []
+    build:
+      args: { NEXT_PUBLIC_API_URL: "https://${SITE_DOMAIN}/api/v1" }
+  db:
+    ports: !reset []              # database is never reachable from outside the compose network
+  redis:
+    ports: !reset []
+
+volumes:
+  caddy_data: {}
+  caddy_config: {}

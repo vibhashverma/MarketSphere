@@ -5,10 +5,13 @@ from app.services.recommend import Store
 def small_store():
     products = [{"id": f"p{i}", "title": f"Item {i}", "category": "a" if i < 4 else "b", "seller_id": "s"} for i in range(1, 7)]
     events = [
-        {"user_id": "u1", "product_id": "p1", "type": "purchase"}, {"user_id": "u1", "product_id": "p2", "type": "view"},
-        {"user_id": "u2", "product_id": "p1", "type": "view"}, {"user_id": "u2", "product_id": "p2", "type": "purchase"},
+        {"user_id": "u1", "product_id": "p1", "type": "purchase"},
+        {"user_id": "u1", "product_id": "p2", "type": "view"},
+        {"user_id": "u2", "product_id": "p1", "type": "view"},
+        {"user_id": "u2", "product_id": "p2", "type": "purchase"},
         {"user_id": "u2", "product_id": "p3", "type": "purchase"},
-        {"user_id": "u3", "product_id": "p5", "type": "purchase"}, {"user_id": "u3", "product_id": "p6", "type": "view"},
+        {"user_id": "u3", "product_id": "p5", "type": "purchase"},
+        {"user_id": "u3", "product_id": "p6", "type": "view"},
     ]
     s = Store()
     s.load(products, events)
@@ -20,7 +23,7 @@ def test_personalised_recs_exclude_purchased_and_explain():
     r = s.recommend("u1", 5)
     ids = [i["product_id"] for i in r["items"]]
     assert "p1" not in ids  # already purchased
-    assert "p3" in ids      # co-occurs with p1/p2 via u2
+    assert "p3" in ids  # co-occurs with p1/p2 via u2
     top = next(i for i in r["items"] if i["product_id"] == "p3")
     assert top["strategy"] == "co_occurrence" and top["reason"].startswith("Because you")
 

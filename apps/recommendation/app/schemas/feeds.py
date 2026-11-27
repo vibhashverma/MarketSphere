@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -33,4 +33,4 @@ class FeedRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
     format: Literal["csv", "json"]
     content: str = Field(min_length=1, max_length=6_000_000)
-    current_prices_cents: Optional[dict[str, int]] = None
+    current_prices_cents: dict[str, int] | None = None

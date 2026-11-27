@@ -1,0 +1,18 @@
+NOTICE:  database "marketsphere_restore_drill" does not exist, skipping
+dump size: 110 KB
+--- source ---
+audit_logs,29
+orders,3
+payments_sum,10947
+products,6
+stock_ledger,6
+users,10
+--- restored ---
+audit_logs,29
+orders,3
+payments_sum,10947
+products,6
+stock_ledger,6
+users,10
+inventory invariant violations after restore: 0
+RESTORE DRILL: PASS (counts identical, invariants hold)

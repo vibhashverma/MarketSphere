@@ -10,9 +10,10 @@ Rules (documented, deterministic):
   * Shipping: flat fee unless discounted subtotal >= free-shipping threshold.
   * Commission default basis is GROSS line value (pre-discount: platform-funded promos), matching the Express API.
 """
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from decimal import ROUND_HALF_UP, Decimal
 
 from app.schemas.pricing import (
@@ -75,17 +76,13 @@ def evaluate_promotion(p: Promotion, lines: list[QuoteLine]) -> tuple[int, list[
     elif p.kind == "fixed":
         d = p.value
     else:  # bulk: percent off lines with quantity >= min_quantity
-        d = sum(
-            percent_of(e, p.value)
-            for ln, e in zip(lines, elig)
-            if e and ln.quantity >= p.min_quantity
-        )
-        elig = [e if (e and ln.quantity >= p.min_quantity) else 0 for ln, e in zip(lines, elig)]
+        d = sum(percent_of(e, p.value) for ln, e in zip(lines, elig, strict=True) if e and ln.quantity >= p.min_quantity)
+        elig = [e if (e and ln.quantity >= p.min_quantity) else 0 for ln, e in zip(lines, elig, strict=True)]
     return min(d, base), elig
 
 
 def quote(req: QuoteRequest) -> QuoteResponse:
-    now = req.now or datetime.now(timezone.utc)
+    now = req.now or datetime.now(UTC)
     subtotal = sum(ln.unit_price_cents * ln.quantity for ln in req.lines)
 
     best: tuple[int, str, Promotion, list[int]] | None = None
@@ -117,7 +114,7 @@ def quote(req: QuoteRequest) -> QuoteResponse:
             discount_cents=d,
             net_cents=ln.unit_price_cents * ln.quantity - d,
         )
-        for ln, d in zip(req.lines, line_disc)
+        for ln, d in zip(req.lines, line_disc, strict=True)
     ]
     return QuoteResponse(
         subtotal_cents=subtotal,
@@ -135,8 +132,18 @@ def commission(req: CommissionRequest) -> CommissionResponse:
     per_seller: dict[str, int] = {}
     for ln in req.lines:
         basis = ln.gross_cents if req.basis == "gross" else ln.gross_cents - ln.discount_cents
-        rate = req.category_overrides_bps.get(ln.category, req.rate_bps.get(ln.seller_id, req.default_bps)) if ln.category else req.rate_bps.get(ln.seller_id, req.default_bps)
+        rate = (
+            req.category_overrides_bps.get(ln.category, req.rate_bps.get(ln.seller_id, req.default_bps))
+            if ln.category
+            else req.rate_bps.get(ln.seller_id, req.default_bps)
+        )
         c = bps_of(max(basis, 0), rate)
-        out.append(CommissionLine(sku=ln.sku, seller_id=ln.seller_id, basis_cents=basis, rate_bps=rate, commission_cents=c, seller_net_cents=basis - c))
+        out.append(
+            CommissionLine(
+                sku=ln.sku, seller_id=ln.seller_id, basis_cents=basis, rate_bps=rate, commission_cents=c, seller_net_cents=basis - c
+            )
+        )
         per_seller[ln.seller_id] = per_seller.get(ln.seller_id, 0) + c
-    return CommissionResponse(lines=out, commission_by_seller=dict(sorted(per_seller.items())), total_commission_cents=sum(per_seller.values()))
+    return CommissionResponse(
+        lines=out, commission_by_seller=dict(sorted(per_seller.items())), total_commission_cents=sum(per_seller.values())
+    )

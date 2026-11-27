@@ -1,0 +1,102 @@
+# MarketSphere — development stack.   docker compose up --build
+# NOTE: written on a machine without Docker; validated by CI (`docker compose config` + image builds) — see docs/deployment.
+name: marketsphere
+
+x-api-env: &api-env
+  NODE_ENV: ${NODE_ENV:-development}
+  DATABASE_URL: postgresql://marketsphere:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@db:5432/marketsphere
+  REDIS_URL: redis://redis:6379
+  JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?set JWT_ACCESS_SECRET in .env}
+  WEBHOOK_SECRET: ${WEBHOOK_SECRET:?set WEBHOOK_SECRET in .env}
+  RECOMMENDATION_URL: http://recommendation:8410
+  RECOMMENDATION_KEY: ${INTERNAL_API_KEY:-}
+  WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:3000}
+  UPLOAD_DIR: /app/uploads
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: marketsphere
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: marketsphere
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U marketsphere -d marketsphere"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory", "128mb", "--maxmemory-policy", "allkeys-lru"]
+    volumes: [redisdata:/data]
+    networks: [internal]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  migrate:                       # one-shot: apply migrations + seed reference data (SEED_DEMO=true adds synthetic demo users/products)
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    command: ["node", "--import", "tsx", "apps/api/src/db/bootstrap.ts"]
+    environment: { <<: *api-env, SEED_DEMO: "${SEED_DEMO:-false}" }
+    depends_on: { db: { condition: service_healthy } }
+    networks: [internal]
+    restart: "no"
+
+  api:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    volumes: [uploads:/app/uploads]
+    ports: ["${API_PORT:-4410}:4410"]
+    networks: [edge, internal]
+    stop_grace_period: 15s       # API drains in-flight requests on SIGTERM
+
+  worker:
+    build: { context: ., dockerfile: docker/api.Dockerfile }
+    command: ["node", "--import", "tsx", "apps/worker/src/index.ts"]
+    restart: unless-stopped
+    environment: *api-env
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    volumes: [uploads:/app/uploads]
+    networks: [internal]
+    healthcheck: { disable: true }
+    stop_grace_period: 30s       # finish the in-flight job before exiting
+
+  recommendation:
+    build: { context: ., dockerfile: docker/reco.Dockerfile }
+    restart: unless-stopped
+    environment:
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    networks: [internal]          # not published: only the API/worker can call it
+
+  web:
+    build:
+      context: .
+      dockerfile: docker/web.Dockerfile
+      args: { NEXT_PUBLIC_API_URL: "${PUBLIC_API_URL:-http://localhost:4410}/api/v1" }
+    restart: unless-stopped
+    depends_on: { api: { condition: service_healthy } }
+    ports: ["${WEB_PORT:-3000}:3000"]
+    networks: [edge]
+
+networks:
+  edge: {}                        # browser-facing: web + api
+  internal: { internal: true }    # no outbound/inbound from host: db, redis, recommendation, worker
+
+volumes:
+  pgdata: {}
+  redisdata: {}
+  uploads: {}

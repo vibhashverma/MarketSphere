@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -21,14 +21,14 @@ class Promotion(Strict):
     code: str = Field(min_length=1, max_length=40)
     kind: Literal["percent", "fixed", "bulk"]
     value: int = Field(ge=1, le=100_000_000)
-    seller_id: Optional[str] = None
+    seller_id: str | None = None
     min_subtotal_cents: int = Field(default=0, ge=0)
     min_quantity: int = Field(default=1, ge=1)
-    starts_at: Optional[datetime] = None
-    ends_at: Optional[datetime] = None
+    starts_at: datetime | None = None
+    ends_at: datetime | None = None
 
     @model_validator(mode="after")
-    def _check(self) -> "Promotion":
+    def _check(self) -> Promotion:
         if self.kind in ("percent", "bulk") and self.value > 100:
             raise ValueError("percent value must be <= 100")
         return self
@@ -37,8 +37,8 @@ class Promotion(Strict):
 class QuoteRequest(Strict):
     lines: list[QuoteLine] = Field(max_length=500)
     promotions: list[Promotion] = Field(default_factory=list, max_length=200)
-    promo_code: Optional[str] = Field(default=None, max_length=40)
-    now: Optional[datetime] = None  # injectable clock => deterministic tests
+    promo_code: str | None = Field(default=None, max_length=40)
+    now: datetime | None = None  # injectable clock => deterministic tests
 
 
 class LineResult(Strict):
@@ -54,7 +54,7 @@ class QuoteResponse(Strict):
     discount_cents: int
     shipping_cents: int
     total_cents: int
-    applied_promotion: Optional[str]
+    applied_promotion: str | None
     lines: list[LineResult]
     explanations: list[str]
 
@@ -64,7 +64,7 @@ class CommissionInputLine(Strict):
     seller_id: str
     gross_cents: int = Field(ge=0)
     discount_cents: int = Field(default=0, ge=0)
-    category: Optional[str] = None
+    category: str | None = None
 
 
 class CommissionRequest(Strict):
@@ -75,7 +75,7 @@ class CommissionRequest(Strict):
     basis: Literal["gross", "net"] = "gross"
 
     @model_validator(mode="after")
-    def _rates(self) -> "CommissionRequest":
+    def _rates(self) -> CommissionRequest:
         for v in [*self.rate_bps.values(), *self.category_overrides_bps.values()]:
             if not 0 <= v <= 5000:
                 raise ValueError("commission rates must be within 0..5000 bps")

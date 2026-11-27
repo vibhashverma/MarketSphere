@@ -29,11 +29,11 @@ def test_csv_normalization_and_row_level_errors():
     assert by["ABC-2"].price_cents == 1250
     assert by["ABC-7"].price_cents == 13  # 12.5 cents rounds half up
     bad_fields = {(e.row, e.field) for e in r.errors}
-    assert (3, "sku") in bad_fields      # duplicate
-    assert (4, "sku") in bad_fields      # invalid chars
-    assert (5, "title") in bad_fields    # too short
-    assert (6, "price") in bad_fields    # negative
-    assert (7, "price") in bad_fields    # junk
+    assert (3, "sku") in bad_fields  # duplicate
+    assert (4, "sku") in bad_fields  # invalid chars
+    assert (5, "title") in bad_fields  # too short
+    assert (6, "price") in bad_fields  # negative
+    assert (7, "price") in bad_fields  # junk
     assert (8, "stock") in bad_fields
     assert r.valid_count == 3 and r.error_count == len(r.errors)
 

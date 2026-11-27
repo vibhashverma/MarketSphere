@@ -1,12 +1,14 @@
 """Bulk product-feed parsing, validation and catalog normalization (CSV / JSON). Deterministic."""
+
 from __future__ import annotations
 
 import csv
 import io
 import json
 import re
+from collections.abc import Iterable
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
-from typing import Any, Iterable
+from typing import Any
 
 from app.schemas.feeds import FeedError, FeedResult, NormalizedItem
 
@@ -15,12 +17,23 @@ MAX_BYTES = 5 * 1024 * 1024
 SKU_RE = re.compile(r"^[A-Za-z0-9._-]{2,64}$")
 PRICE_RE = re.compile(r"^\$?\s*\d{1,3}(,\d{3})*(\.\d{1,4})?$|^\$?\s*\d+(\.\d{1,4})?$")
 ALIASES = {
-    "sku": "sku", "id": "sku", "product_sku": "sku",
-    "title": "title", "name": "title", "product_name": "title",
-    "price": "price", "unit_price": "price", "price_usd": "price",
-    "category": "category", "cat": "category",
-    "description": "description", "desc": "description",
-    "stock": "stock", "qty": "stock", "quantity": "stock", "inventory": "stock",
+    "sku": "sku",
+    "id": "sku",
+    "product_sku": "sku",
+    "title": "title",
+    "name": "title",
+    "product_name": "title",
+    "price": "price",
+    "unit_price": "price",
+    "price_usd": "price",
+    "category": "category",
+    "cat": "category",
+    "description": "description",
+    "desc": "description",
+    "stock": "stock",
+    "qty": "stock",
+    "quantity": "stock",
+    "inventory": "stock",
 }
 
 
@@ -32,7 +45,7 @@ def parse_price_cents(raw: Any) -> int:
         s = str(raw)
     else:
         s = str(raw).strip()
-    if s.startswith("-") or s.startswith("(") :
+    if s.startswith("-") or s.startswith("("):
         raise ValueError("price must not be negative")
     if not PRICE_RE.match(s.replace(" ", "")) and not re.match(r"^\d+(\.\d+)?$", s):
         raise ValueError(f"invalid price '{s}'")

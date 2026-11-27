@@ -4,6 +4,7 @@ NOT machine learning. This is a transparent item-item co-occurrence (cosine) heu
 weighted events (purchase=3, view=1) with deterministic tie-breaking and popularity fallbacks.
 Every returned item carries a human-readable `reason` and the `strategy` that produced it.
 """
+
 from __future__ import annotations
 
 import math
@@ -74,7 +75,7 @@ class Store:
                 for a in keys:
                     users_per_item[a] += 1
                 for i, a in enumerate(keys):
-                    for b in keys[i + 1:]:
+                    for b in keys[i + 1 :]:
                         cooc[a][b] += 1
                         cooc[b][a] += 1
             sim: dict[str, dict[str, float]] = {}
@@ -92,7 +93,14 @@ class Store:
 
     def _item(self, pid: str, score: float, reason: str, strategy: str) -> dict:
         p = self.products[pid]
-        return {"product_id": pid, "title": p["title"], "category": p["category"], "score": round(score, 6), "reason": reason, "strategy": strategy}
+        return {
+            "product_id": pid,
+            "title": p["title"],
+            "category": p["category"],
+            "score": round(score, 6),
+            "reason": reason,
+            "strategy": strategy,
+        }
 
     def popular(self, limit: int, category: str | None = None, exclude: set[str] | None = None, strategy: str = "popular") -> list[dict]:
         self._build()
@@ -123,7 +131,9 @@ class Store:
         if not hist:
             items = self.popular(limit, category, strategy="cold_start_popular")
             for it in items:
-                it["reason"] = "No history yet for this customer — showing " + ("popular items in " + category if category else "the most popular items")
+                it["reason"] = "No history yet for this customer — showing " + (
+                    "popular items in " + category if category else "the most popular items"
+                )
             return {"user_id": user_id, "strategy": "cold_start_popular", "items": items}
         purchased = self._purchased(user_id)
         score: dict[str, float] = defaultdict(float)
@@ -138,7 +148,12 @@ class Store:
                     why[cand] = (contrib, h)
         ranked = sorted(score.items(), key=lambda kv: self._rank_key(kv[0], kv[1]))[:limit]
         items = [
-            self._item(pid, s, f"Because you {'bought' if why[pid][1] in purchased else 'viewed'} '{self.products[why[pid][1]]['title']}'", "co_occurrence")
+            self._item(
+                pid,
+                s,
+                f"Because you {'bought' if why[pid][1] in purchased else 'viewed'} '{self.products[why[pid][1]]['title']}'",
+                "co_occurrence",
+            )
             for pid, s in ranked
         ]
         strategy = "co_occurrence"

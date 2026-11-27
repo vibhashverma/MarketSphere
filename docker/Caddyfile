@@ -1,0 +1,36 @@
+{
+	email {$ACME_EMAIL}
+}
+
+{$SITE_DOMAIN} {
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	# API + Swagger. /metrics is internal-only: never proxied to the public internet.
+	@metrics path /metrics /metrics/*
+	respond @metrics 404
+	handle /api/* {
+		reverse_proxy api:4410
+	}
+	handle /healthz {
+		reverse_proxy api:4410
+	}
+
+	# Next.js app; hashed build assets are immutable => long-lived cache (CDN-friendly)
+	@static path /_next/static/*
+	header @static Cache-Control "public, max-age=31536000, immutable"
+	handle {
+		reverse_proxy web:3000
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}

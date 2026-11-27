@@ -1,8 +1,8 @@
 import pytest
 from fastapi.testclient import TestClient
 
-from app.main import app
 from app.data.synthetic import generate
+from app.main import app
 from app.services.recommend import store
 
 

@@ -1,4 +1,5 @@
 """Deterministic synthetic catalog + browsing/purchase events (no real customer data)."""
+
 from __future__ import annotations
 
 import random

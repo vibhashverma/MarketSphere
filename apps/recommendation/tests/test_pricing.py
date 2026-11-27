@@ -1,5 +1,5 @@
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
@@ -8,7 +8,7 @@ from app.schemas.pricing import CommissionRequest, QuoteRequest
 from app.services import pricing
 
 VECTORS = json.loads((Path(__file__).resolve().parents[3] / "docs" / "testing" / "pricing-vectors.json").read_text())
-NOW = datetime(2026, 6, 1, tzinfo=timezone.utc)
+NOW = datetime(2026, 6, 1, tzinfo=UTC)
 
 
 def q(**kw):
@@ -59,7 +59,9 @@ def test_seller_scoped_and_min_subtotal_and_dates():
     r = q(lines=lines, promotions=[{"code": "S1", "kind": "percent", "value": 50, "seller_id": "s1"}])
     assert r.discount_cents == 1000
     assert [ln.discount_cents for ln in r.lines] == [1000, 0]
-    assert q(lines=lines, promotions=[{"code": "MIN", "kind": "percent", "value": 10, "min_subtotal_cents": 9999}]).applied_promotion is None
+    assert (
+        q(lines=lines, promotions=[{"code": "MIN", "kind": "percent", "value": 10, "min_subtotal_cents": 9999}]).applied_promotion is None
+    )
     expired = {"code": "OLD", "kind": "percent", "value": 10, "ends_at": (NOW - timedelta(days=1)).isoformat()}
     future = {"code": "NEW", "kind": "percent", "value": 10, "starts_at": (NOW + timedelta(days=1)).isoformat()}
     r = q(lines=lines, promotions=[expired, future])
@@ -68,7 +70,10 @@ def test_seller_scoped_and_min_subtotal_and_dates():
 
 
 def test_bulk_promotion_only_applies_to_qualifying_lines():
-    r = q(lines=[line("A", price=1000, qty=5), line("B", price=1000, qty=1)], promotions=[{"code": "BULK", "kind": "bulk", "value": 20, "min_quantity": 3}])
+    r = q(
+        lines=[line("A", price=1000, qty=5), line("B", price=1000, qty=1)],
+        promotions=[{"code": "BULK", "kind": "bulk", "value": 20, "min_quantity": 3}],
+    )
     assert r.discount_cents == 1000
     assert [ln.discount_cents for ln in r.lines] == [1000, 0]
 

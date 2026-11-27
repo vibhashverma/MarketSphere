@@ -1,7 +1,9 @@
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
-import { rateLimit } from "express-rate-limit";
+import { rateLimit, type Store } from "express-rate-limit";
+import { RedisStore } from "rate-limit-redis";
+import Redis from "ioredis";
 import { randomUUID } from "node:crypto";
 import pinoHttp from "pino-http";
 import { logger } from "./logger.js";
@@ -12,6 +14,8 @@ import { metricsMiddleware, registry } from "./metrics.js";
 import { mountDocs } from "./docs/serve.js";
 
 export interface AppOptions {
+  /** Inject a custom rate-limit store (tests). Defaults to Redis when REDIS_URL is set, else in-memory. */
+  rateLimitStore?: (prefix: string) => Store | undefined;
   authRateLimit?: number;
   globalRateLimit?: number;
 }
@@ -38,13 +42,18 @@ export function createApp(ctx: Ctx, opts: AppOptions = {}) {
   app.use(cors({ origin: ctx.env.WEB_ORIGIN, credentials: true }));
   app.use(express.json({ limit: "100kb", verify: (req, _res, buf) => { (req as express.Request).rawBody = buf; } }));
 
-  const limiterBase = { standardHeaders: true, legacyHeaders: false } as const;
+  // Shared counters across API replicas when Redis is configured; fail-open if Redis is down (availability over strictness).
+  const redis = ctx.env.REDIS_URL ? new Redis(ctx.env.REDIS_URL, { maxRetriesPerRequest: 1, enableOfflineQueue: false, lazyConnect: true }) : null;
+  redis?.on("error", () => {});
+  const storeFor = (prefix: string): Store | undefined =>
+    opts.rateLimitStore?.(prefix) ?? (redis ? new RedisStore({ prefix: `rl:${prefix}:`, sendCommand: (...args: string[]) => redis.call(args[0]!, ...args.slice(1)) as never }) : undefined);
+  const limiterBase = { standardHeaders: true, legacyHeaders: false, passOnStoreError: true } as const;
   const onLimit = (req: express.Request, res: express.Response) =>
     res.status(429).json(envelope(req, "RATE_LIMITED", "Too many requests, slow down"));
-  app.use("/api", rateLimit({ ...limiterBase, windowMs: 60_000, limit: opts.globalRateLimit ?? 600, handler: onLimit }));
+  app.use("/api", rateLimit({ ...limiterBase, store: storeFor("global"), windowMs: 60_000, limit: opts.globalRateLimit ?? 600, handler: onLimit }));
   app.use(
     ["/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh"],
-    rateLimit({ ...limiterBase, windowMs: 15 * 60_000, limit: opts.authRateLimit ?? 30, handler: onLimit }),
+    rateLimit({ ...limiterBase, store: storeFor("auth"), windowMs: 15 * 60_000, limit: opts.authRateLimit ?? 30, handler: onLimit }),
   );
 
   app.get("/healthz", (_req, res) => res.json({ status: "ok", service: "api" }));

@@ -1,0 +1,15 @@
+node_modules
+**/node_modules
+.next
+**/.next
+.git
+.env
+.env.*
+!.env.example
+.pgdata
+.pgdata.log
+uploads
+evidence
+**/.venv
+**/__pycache__
+**/test-results
