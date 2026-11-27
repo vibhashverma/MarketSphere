@@ -1,0 +1,46 @@
+{
+  "user_id": "brand-new-visitor",
+  "strategy": "cold_start_popular",
+  "items": [
+    {
+      "product_id": "p031",
+      "title": "Electronics Item 31",
+      "category": "electronics",
+      "score": 54.0,
+      "reason": "No history yet for this customer \u2014 showing the most popular items",
+      "strategy": "cold_start_popular"
+    },
+    {
+      "product_id": "p016",
+      "title": "Electronics Item 16",
+      "category": "electronics",
+      "score": 49.0,
+      "reason": "No history yet for this customer \u2014 showing the most popular items",
+      "strategy": "cold_start_popular"
+    },
+    {
+      "product_id": "p010",
+      "title": "Sports Item 10",
+      "category": "sports",
+      "score": 46.0,
+      "reason": "No history yet for this customer \u2014 showing the most popular items",
+      "strategy": "cold_start_popular"
+    },
+    {
+      "product_id": "p015",
+      "title": "Sports Item 15",
+      "category": "sports",
+      "score": 45.0,
+      "reason": "No history yet for this customer \u2014 showing the most popular items",
+      "strategy": "cold_start_popular"
+    },
+    {
+      "product_id": "p025",
+      "title": "Sports Item 25",
+      "category": "sports",
+      "score": 45.0,
+      "reason": "No history yet for this customer \u2014 showing the most popular items",
+      "strategy": "cold_start_popular"
+    }
+  ]
+}

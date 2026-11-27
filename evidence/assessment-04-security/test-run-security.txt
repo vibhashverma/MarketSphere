@@ -1,0 +1,32 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/api
+
+ ✓ tests/security.test.ts > seller ownership (IDOR) > seller A cannot read/modify/delete seller B's products, variants, inventory or orders 1221ms
+ ✓ tests/security.test.ts > seller ownership (IDOR) > a seller only sees their own line items in a mixed-seller order 737ms
+ ✓ tests/security.test.ts > customer privacy > customers cannot read, cancel, pay, return or dispute another customer's order 690ms
+ ✓ tests/security.test.ts > customer privacy > cart is per-user and server-priced 678ms
+ ✓ tests/security.test.ts > customer privacy > checkout requires an Idempotency-Key and valid address 616ms
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > customers and sellers cannot use admin/support/warehouse endpoints 547ms
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > customers cannot self-assign roles; admin changes are audited and cannot lock out self 541ms
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > support lookups are audited; support cannot manage catalog or settlements
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > seller onboarding: approval gates selling; only admin can approve; decisions are final 568ms
+ ✓ tests/security.test.ts > webhook verification > rejects missing, wrong, tampered and stale signatures; accepts valid 480ms
+ ✓ tests/security.test.ts > uploads and input handling > accepts real images only (magic-byte sniffing), enforces size, serves with nosniff 515ms
+ ✓ tests/security.test.ts > uploads and input handling > malformed JSON and oversize bodies return safe errors without stack traces
+ ✓ tests/security.test.ts > uploads and input handling > SQL-injection style input is treated as data
+ ✓ tests/auth.test.ts > auth > registers a customer and returns tokens
+ ✓ tests/auth.test.ts > auth > rejects duplicate email (case-insensitive)
+ ✓ tests/auth.test.ts > auth > rejects invalid input with details
+ ✓ tests/auth.test.ts > auth > rejects wrong password with generic message
+ ✓ tests/auth.test.ts > auth > GET /me requires a valid token
+ ✓ tests/auth.test.ts > auth > rejects expired and wrongly-signed tokens
+ ✓ tests/auth.test.ts > auth > rotates refresh tokens and detects reuse (revokes family)
+ ✓ tests/auth.test.ts > auth > logout revokes the refresh token
+ ✓ tests/auth.test.ts > auth > rate limits login attempts
+ ✓ tests/auth.test.ts > auth > writes audit log entries
+
+ Test Files  2 passed (2)
+      Tests  23 passed (23)
+   Start at  04:58:07
+   Duration  14.70s (transform 657ms, setup 0ms, collect 3.86s, tests 7.87s, environment 1ms, prepare 410ms)
+

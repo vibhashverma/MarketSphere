@@ -1,8 +1,7 @@
-# Evidence checklist
+# Assessment 13 — API documentation
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] `openapi.json` (82 paths), `marketsphere.postman_collection.json` (94 requests)
+- [x] `01-swagger-ui.png`
+- [x] Drift test: `test-run-docs-drift.txt` (docs ⇄ live router)

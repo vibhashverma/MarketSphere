@@ -68,6 +68,8 @@ export async function runOneJob(ctx: Ctx): Promise<boolean> {
 /** Periodic maintenance: expire reservations, recover crashed jobs, auto-complete old deliveries. */
 export async function maintenanceTick(ctx: Ctx) {
   const expired = await withTx(ctx.db, (tx) => expireStaleReservations(tx));
+  // hourly catalog mirror to the recommendation service (dedupe_key makes this idempotent across workers)
+  await ctx.db.query("INSERT INTO jobs(type,payload,dedupe_key) VALUES ('reco_sync','{}', 'reco_sync:' || to_char(now() AT TIME ZONE 'UTC','YYYYMMDDHH24')) ON CONFLICT (dedupe_key) DO NOTHING");
   const recovered = (await ctx.db.query("UPDATE jobs SET status='queued', locked_at=NULL WHERE status='running' AND locked_at < now() - interval '5 minutes'")).rowCount;
   const toComplete = (await ctx.db.query(
     "SELECT o.id FROM orders o WHERE o.status='delivered' AND (SELECT max(created_at) FROM order_status_history h WHERE h.order_id=o.id AND h.to_status='delivered') < now() - interval '7 days' LIMIT 100",

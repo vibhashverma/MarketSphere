@@ -1,8 +1,8 @@
-# Evidence checklist
+# Assessment 05 — Python pricing & feed engine
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] `pytest-all.txt` (58 passed)
+- [x] `benchmark.txt` (20k-row feed, quote, determinism check)
+- [x] Shared golden vectors `docs/testing/pricing-vectors.json` (TS parity test)
+- [x] Sample data: `apps/recommendation/samples/`

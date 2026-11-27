@@ -1,8 +1,7 @@
-# Evidence checklist
+# Assessment 15 — Incident simulation
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] `test-run-incidents.txt` (6 scenarios reproduced + regression)
+- [x] RCA/reports: docs/incidents/incidents.md
+- [x] Two real defects found and fixed (shipping callback dedupe, resumable refunds)

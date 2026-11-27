@@ -1,0 +1,46 @@
+{
+  "user_id": "u001",
+  "strategy": "co_occurrence",
+  "items": [
+    {
+      "product_id": "p011",
+      "title": "Electronics Item 11",
+      "category": "electronics",
+      "score": 11.719837,
+      "reason": "Because you bought 'Electronics Item 31'",
+      "strategy": "co_occurrence"
+    },
+    {
+      "product_id": "p016",
+      "title": "Electronics Item 16",
+      "category": "electronics",
+      "score": 10.789104,
+      "reason": "Because you bought 'Electronics Item 26'",
+      "strategy": "co_occurrence"
+    },
+    {
+      "product_id": "p006",
+      "title": "Electronics Item 6",
+      "category": "electronics",
+      "score": 10.471317,
+      "reason": "Because you bought 'Electronics Item 26'",
+      "strategy": "co_occurrence"
+    },
+    {
+      "product_id": "p036",
+      "title": "Electronics Item 36",
+      "category": "electronics",
+      "score": 9.869509,
+      "reason": "Because you bought 'Electronics Item 31'",
+      "strategy": "co_occurrence"
+    },
+    {
+      "product_id": "p001",
+      "title": "Electronics Item 1",
+      "category": "electronics",
+      "score": 9.765255,
+      "reason": "Because you bought 'Electronics Item 31'",
+      "strategy": "co_occurrence"
+    }
+  ]
+}

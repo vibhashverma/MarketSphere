@@ -1,0 +1,20 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/api
+
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > two customers buy the last item simultaneously -> exactly one reserves it, stock never negative 854ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > 20 concurrent buyers, 5 units -> exactly 5 succeed, never oversold 4807ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > multi-item carts in opposite order do not deadlock or partially reserve 890ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > same customer double-submits checkout with the same Idempotency-Key -> one order 440ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > duplicate payment webhooks (x5 concurrent) -> one captured payment, one paid transition, stock consumed once 500ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > different event ids for the same payment do not double-apply (state guard) 455ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > duplicate/concurrent refunds: same key -> one refund; distinct keys cannot exceed payment 759ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > expired reservations are released by the worker; stock is purchasable again; maintenance is idempotent 739ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > payment after expiry never resurrects the order or stock 446ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > amount-mismatch payment event never marks the order paid 452ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > failed jobs are recorded and can be retried by an admin (controlled recovery)
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  04:57:14
+   Duration  15.19s (transform 659ms, setup 0ms, collect 2.16s, tests 10.61s, environment 0ms, prepare 227ms)
+

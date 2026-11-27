@@ -1,0 +1,7 @@
+SKU,Product Name,Price,Category,Stock,Description
+ LAMP-001 ,  Desk   Lamp ,"$34.99",Home & Garden,25,  warm   light
+MUG-002,Ceramic Mug,12.5,Kitchen,0,
+LAMP-001,Duplicate Lamp,5,Home,1,
+bad sku!,Broken,5,x,1,
+CHG-003,USB-C Charger,-3,Electronics,4,
+KEY-004,Mechanical Keyboard,"$1,299.50",Electronics,7,clicky

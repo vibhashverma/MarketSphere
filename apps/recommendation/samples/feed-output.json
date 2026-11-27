@@ -1,0 +1,49 @@
+{
+  "total_rows": 6,
+  "valid_count": 3,
+  "error_count": 3,
+  "items": [
+    {
+      "sku": "KEY-004",
+      "title": "Mechanical Keyboard",
+      "price_cents": 129950,
+      "category": "electronics",
+      "description": "clicky",
+      "stock": 7
+    },
+    {
+      "sku": "LAMP-001",
+      "title": "Desk Lamp",
+      "price_cents": 3499,
+      "category": "home-garden",
+      "description": "warm light",
+      "stock": 25
+    },
+    {
+      "sku": "MUG-002",
+      "title": "Ceramic Mug",
+      "price_cents": 1250,
+      "category": "kitchen",
+      "description": "",
+      "stock": 0
+    }
+  ],
+  "errors": [
+    {
+      "row": 3,
+      "field": "sku",
+      "message": "duplicate sku (first seen on row 1)"
+    },
+    {
+      "row": 4,
+      "field": "sku",
+      "message": "sku must be 2-64 chars [A-Za-z0-9._-]"
+    },
+    {
+      "row": 5,
+      "field": "price",
+      "message": "price must not be negative"
+    }
+  ],
+  "warnings": []
+}

@@ -1,8 +1,8 @@
-# Evidence checklist
+# Assessment 04 — Marketplace security
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] `test-run-security.txt` (IDOR, privacy, RBAC, uploads, webhook signatures, token rotation/reuse, rate limit)
+- [x] Screenshots: `01-audit-log.png`, `02-customer-denied-admin-area.png`
+- [x] docs/security/security.md
+- [ ] Penetration test / third-party scan results (CI-only, not run)

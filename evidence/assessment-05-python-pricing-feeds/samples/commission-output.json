@@ -1,0 +1,25 @@
+{
+  "lines": [
+    {
+      "sku": "LAMP-001",
+      "seller_id": "s1",
+      "basis_cents": 6998,
+      "rate_bps": 1500,
+      "commission_cents": 1050,
+      "seller_net_cents": 5948
+    },
+    {
+      "sku": "MUG-002",
+      "seller_id": "s2",
+      "basis_cents": 5000,
+      "rate_bps": 500,
+      "commission_cents": 250,
+      "seller_net_cents": 4750
+    }
+  ],
+  "commission_by_seller": {
+    "s1": 1050,
+    "s2": 250
+  },
+  "total_commission_cents": 1300
+}
