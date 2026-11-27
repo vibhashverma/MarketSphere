@@ -25,7 +25,7 @@ export async function syncCatalogToReco(ctx: Ctx): Promise<number> {
     `SELECT p.id, p.title, COALESCE(c.slug,'uncategorized') AS category, p.seller_id
        FROM products p LEFT JOIN categories c ON c.id=p.category_id WHERE p.status='active' AND p.deleted_at IS NULL`,
   );
-  const out = await ctx.providers.reco.post<{ products: number }>("/v1/catalog/sync", { products: rows.map((r) => ({ id: r.id, title: r.title, category: r.category, seller_id: r.seller_id })) });
+  const out = await ctx.providers.reco.post<{ products: number }>("/v1/catalog/sync", { replace: true, products: rows.map((r) => ({ id: r.id, title: r.title, category: r.category, seller_id: r.seller_id })) });
   return out.products;
 }
 

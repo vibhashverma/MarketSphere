@@ -38,7 +38,7 @@ export function orderRoutes(ctx: Ctx) {
     const u = req.user!;
     const o = (await db.query("SELECT * FROM orders WHERE id=$1", [orderId])).rows[0];
     if (!o) throw notFound("Order not found");
-    let items = (await db.query("SELECT * FROM order_items WHERE order_id=$1 ORDER BY id", [orderId])).rows;
+    let items = (await db.query("SELECT oi.*, v.product_id FROM order_items oi JOIN product_variants v ON v.id=oi.variant_id WHERE oi.order_id=$1 ORDER BY oi.id", [orderId])).rows;
     if (o.customer_id === u.id || can(u, "orders:view_all") || can(u, "orders:view_warehouse")) {
       /* full view */
     } else if (can(u, "orders:view_seller")) {
