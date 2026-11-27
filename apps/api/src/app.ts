@@ -1,46 +1,71 @@
 import express, { type ErrorRequestHandler } from "express";
 import helmet from "helmet";
 import cors from "cors";
+import { rateLimit } from "express-rate-limit";
 import { randomUUID } from "node:crypto";
 import pinoHttp from "pino-http";
 import { logger } from "./logger.js";
+import type { Ctx } from "./context.js";
+import { AppError } from "./errors.js";
+import { registerRoutes } from "./routes/index.js";
 
-export interface AppDeps {
-  webOrigin: string;
-  /** Resolves when dependencies (DB) are reachable, rejects otherwise. */
-  checkReady: () => Promise<void>;
+export interface AppOptions {
+  authRateLimit?: number;
+  globalRateLimit?: number;
 }
 
-export function createApp(deps: AppDeps) {
+const envelope = (req: express.Request, code: string, message: string, details?: unknown) => ({
+  error: { code, message, ...(details ? { details } : {}), requestId: String(req.id) },
+});
+
+export function createApp(ctx: Ctx, opts: AppOptions = {}) {
   const app = express();
   app.disable("x-powered-by");
+  app.set("trust proxy", 1);
   app.use((req, res, next) => {
-    const id = (req.header("x-request-id") ?? "").slice(0, 64) || randomUUID();
+    const raw = req.header("x-request-id") ?? "";
+    const id = /^[\w-]{1,64}$/.test(raw) ? raw : randomUUID();
     req.id = id;
     res.setHeader("X-Request-Id", id);
     next();
   });
   app.use(pinoHttp({ logger, genReqId: (req) => String(req.id) }));
   app.use(helmet());
-  app.use(cors({ origin: deps.webOrigin, credentials: true }));
+  app.use(cors({ origin: ctx.env.WEB_ORIGIN, credentials: true }));
   app.use(express.json({ limit: "100kb" }));
+
+  const limiterBase = { standardHeaders: true, legacyHeaders: false } as const;
+  const onLimit = (req: express.Request, res: express.Response) =>
+    res.status(429).json(envelope(req, "RATE_LIMITED", "Too many requests, slow down"));
+  app.use("/api", rateLimit({ ...limiterBase, windowMs: 60_000, limit: opts.globalRateLimit ?? 600, handler: onLimit }));
+  app.use(
+    ["/api/v1/auth/login", "/api/v1/auth/register", "/api/v1/auth/refresh"],
+    rateLimit({ ...limiterBase, windowMs: 15 * 60_000, limit: opts.authRateLimit ?? 30, handler: onLimit }),
+  );
 
   app.get("/healthz", (_req, res) => res.json({ status: "ok", service: "api" }));
   app.get("/readyz", async (_req, res) => {
     try {
-      await deps.checkReady();
+      await ctx.db.query("SELECT 1");
       res.json({ status: "ok", service: "api" });
     } catch {
       res.status(503).json({ status: "degraded", service: "api" });
     }
   });
 
-  app.use((req, res) =>
-    res.status(404).json({ error: { code: "NOT_FOUND", message: "Route not found", requestId: String(req.id) } }),
-  );
+  registerRoutes(app, ctx);
+
+  app.use((req, res) => res.status(404).json(envelope(req, "NOT_FOUND", "Route not found")));
   const onError: ErrorRequestHandler = (err, req, res, _next) => {
+    if (err instanceof AppError) return res.status(err.status).json(envelope(req, err.code, err.message, err.details));
+    const e = err as { type?: string; status?: number; code?: string; constraint?: string };
+    if (e.type === "entity.parse.failed") return res.status(400).json(envelope(req, "BAD_JSON", "Malformed JSON body"));
+    if (e.type === "entity.too.large") return res.status(413).json(envelope(req, "PAYLOAD_TOO_LARGE", "Request body too large"));
+    // DB constraint violations are business-rule failures, not server errors
+    if (e.code === "23505") return res.status(409).json(envelope(req, "DUPLICATE", "Resource already exists"));
+    if (e.code === "23514" || e.code === "23503") return res.status(409).json(envelope(req, "CONSTRAINT_VIOLATION", "Operation violates a data integrity rule"));
     req.log.error({ err }, "unhandled error");
-    res.status(500).json({ error: { code: "INTERNAL", message: "Internal server error", requestId: String(req.id) } });
+    res.status(500).json(envelope(req, "INTERNAL", "Internal server error"));
   };
   app.use(onError);
   return app;

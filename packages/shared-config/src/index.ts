@@ -7,6 +7,10 @@ const schema = z.object({
   DATABASE_URL: z.string().min(1),
   REDIS_URL: z.string().optional(),
   RECOMMENDATION_URL: z.string().default("http://localhost:8410"),
+  JWT_ACCESS_SECRET: z.string().min(16),
+  WEBHOOK_SECRET: z.string().min(8),
+  UPLOAD_DIR: z.string().default("uploads"),
+  RESERVATION_TTL_MINUTES: z.coerce.number().default(15),
 });
 export type Env = z.infer<typeof schema>;
 
