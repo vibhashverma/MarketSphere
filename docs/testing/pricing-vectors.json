@@ -1,0 +1,36 @@
+{
+  "_comment": "Golden vectors shared by the Python pricing engine (pytest) and the TypeScript money helpers (vitest). Both implementations MUST agree.",
+  "bps": [
+    { "cents": 999, "bps": 1000, "expect": 100 },
+    { "cents": 995, "bps": 1000, "expect": 100 },
+    { "cents": 994, "bps": 1000, "expect": 99 },
+    { "cents": 1, "bps": 5000, "expect": 1 },
+    { "cents": 0, "bps": 1234, "expect": 0 },
+    { "cents": 123456789, "bps": 275, "expect": 3395062 }
+  ],
+  "quote": [
+    {
+      "name": "ten_percent_under_free_shipping",
+      "input": {
+        "now": "2026-06-01T00:00:00Z",
+        "lines": [{ "sku": "A", "seller_id": "s1", "unit_price_cents": 1999, "quantity": 2 }],
+        "promotions": [{ "code": "TEN", "kind": "percent", "value": 10 }]
+      },
+      "expect": { "subtotal_cents": 3998, "discount_cents": 400, "shipping_cents": 500, "total_cents": 4098 }
+    },
+    {
+      "name": "no_promo_free_shipping",
+      "input": { "now": "2026-06-01T00:00:00Z", "lines": [{ "sku": "A", "seller_id": "s1", "unit_price_cents": 2500, "quantity": 2 }] },
+      "expect": { "subtotal_cents": 5000, "discount_cents": 0, "shipping_cents": 0, "total_cents": 5000 }
+    },
+    {
+      "name": "fixed_larger_than_cart",
+      "input": {
+        "now": "2026-06-01T00:00:00Z",
+        "lines": [{ "sku": "A", "seller_id": "s1", "unit_price_cents": 800, "quantity": 1 }],
+        "promotions": [{ "code": "BIG", "kind": "fixed", "value": 9999 }]
+      },
+      "expect": { "subtotal_cents": 800, "discount_cents": 800, "shipping_cents": 500, "total_cents": 500 }
+    }
+  ]
+}
