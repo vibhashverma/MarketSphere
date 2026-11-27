@@ -59,6 +59,7 @@ export async function processPaymentEvent(ctx: Ctx, ev: PaymentEvent, requestId?
         await transitionOrder(tx, order.id, "paid", { reason: "payment captured" });
         await consumeReservations(tx, order.id);
         await accrueCommissions(tx, order.id);
+        await tx.query("INSERT INTO jobs(type,payload,dedupe_key) VALUES ('reco_events',$1,$2) ON CONFLICT (dedupe_key) DO NOTHING", [JSON.stringify({ orderId: order.id }), `reco_events:${order.id}`]);
         await notify(tx, order.customer_id, "order.paid", `Payment received for ${order.order_number}`, "", ctx);
         await audit(tx, { action: "payment.captured", entityType: "payment", entityId: p.id, metadata: { orderId: order.id }, requestId });
         await mark("processed");

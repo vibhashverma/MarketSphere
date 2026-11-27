@@ -13,12 +13,14 @@ import { reviewRoutes } from "../modules/reviews/routes.js";
 import { settlementRoutes } from "../modules/settlements/routes.js";
 import { supportRoutes } from "../modules/support/routes.js";
 import { adminRoutes } from "../modules/admin/routes.js";
+import { discoveryRoutes } from "../modules/discovery/routes.js";
 
 /** Mounts all versioned module routers under /api/v1. */
 export function registerRoutes(app: Express, ctx: Ctx) {
   const v1 = Router();
   v1.use("/auth", authRoutes(ctx));
   v1.use("/cart", cartRoutes(ctx));
+  v1.use(discoveryRoutes(ctx)); // before catalog so /products/:id/related is not shadowed
   v1.use(catalogRoutes(ctx));
   v1.use(sellerRoutes(ctx));
   v1.use(inventoryRoutes(ctx));

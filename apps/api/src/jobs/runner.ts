@@ -9,6 +9,19 @@ type Handler = (ctx: Ctx, payload: Record<string, any>) => Promise<void>;
 
 /** Retry-safe handlers: each must be idempotent because a job can run more than once. */
 export const handlers: Record<string, Handler> = {
+  /** Feed purchase signals to the recommendation service. Events are additive facts; a duplicate run only adds weight once per delivery attempt that succeeded (dedupe_key guards re-enqueue). */
+  async reco_events(ctx, p) {
+    const { rows } = await ctx.db.query(
+      "SELECT o.customer_id, v.product_id FROM orders o JOIN order_items oi ON oi.order_id=o.id JOIN product_variants v ON v.id=oi.variant_id WHERE o.id=$1",
+      [p.orderId],
+    );
+    if (!rows.length) return;
+    await ctx.providers.reco.post("/v1/events", { events: rows.map((r) => ({ user_id: r.customer_id, product_id: r.product_id, type: "purchase" })) });
+  },
+  async reco_sync(ctx) {
+    const { syncCatalogToReco } = await import("../modules/discovery/routes.js");
+    await syncCatalogToReco(ctx);
+  },
   async send_email(ctx, p) {
     const u = (await ctx.db.query("SELECT email FROM users WHERE id=$1", [p.userId])).rows[0];
     if (u) await ctx.providers.email.send(u.email, String(p.subject), String(p.body ?? ""));

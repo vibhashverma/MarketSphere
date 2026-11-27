@@ -9,6 +9,7 @@ const schema = z.object({
   RECOMMENDATION_URL: z.string().default("http://localhost:8410"),
   JWT_ACCESS_SECRET: z.string().min(16),
   WEBHOOK_SECRET: z.string().min(8),
+  RECOMMENDATION_KEY: z.string().optional(),
   UPLOAD_DIR: z.string().default("uploads"),
   RESERVATION_TTL_MINUTES: z.coerce.number().default(15),
 });

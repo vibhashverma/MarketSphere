@@ -124,6 +124,26 @@ class EventsIn(BaseModel):
     events: list[EventIn] = Field(min_length=1, max_length=1000)
 
 
+class ProductIn(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    id: str = Field(pattern=r"^[A-Za-z0-9_-]{1,64}$")
+    title: str = Field(min_length=1, max_length=200)
+    category: str = Field(min_length=1, max_length=80)
+    seller_id: str = Field(min_length=1, max_length=64)
+
+
+class CatalogSync(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    products: list[ProductIn] = Field(max_length=50_000)
+    replace: bool = False
+
+
+@app.post("/v1/catalog/sync", dependencies=[Depends(require_key)])
+def catalog_sync(body: CatalogSync):
+    """Mirror of the authoritative catalog (owned by the Express API). Read-only copy used for ranking."""
+    return {"products": store.sync_products([p.model_dump() for p in body.products], body.replace)}
+
+
 @app.get("/v1/recommendations/{user_id}", dependencies=[Depends(require_key)])
 def recommendations(user_id: ID, limit: int = Query(10, ge=1, le=50), category: str | None = Query(None, pattern=r"^[a-z0-9-]{1,50}$")):
     return store.recommend(user_id, limit, category)

@@ -31,6 +31,16 @@ class Store:
             self.events = [(e["user_id"], e["product_id"], e["type"]) for e in events if e["product_id"] in self.products]
             self._dirty = True
 
+    def sync_products(self, products: list[dict], replace: bool = False) -> int:
+        with self._lock:
+            if replace:
+                self.products = {}
+                self.events = []
+            for p in products:
+                self.products[p["id"]] = p
+            self._dirty = True
+            return len(self.products)
+
     def ingest(self, events: list[dict]) -> int:
         n = 0
         with self._lock:
