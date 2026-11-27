@@ -25,7 +25,8 @@ describe("CAPSTONE: last unit race", () => {
   it("20 concurrent buyers, 5 units -> exactly 5 succeed, never oversold", async () => {
     const seller = await makeSeller();
     const { variantId } = await makeProduct(seller.sellerId, { stock: 5 });
-    const buyers = await Promise.all(Array.from({ length: 20 }, () => makeUser()));
+    const buyers: Awaited<ReturnType<typeof makeUser>>[] = [];
+    for (let i = 0; i < 20; i++) buyers.push(await makeUser()); // sequential: login hashing is CPU-heavy
     await Promise.all(buyers.map((u) => addToCart(u.token, variantId)));
     const res = await Promise.all(buyers.map((u) => doCheckout(u.token)));
     expect(res.filter((r) => r.status === 201)).toHaveLength(5);

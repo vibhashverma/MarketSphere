@@ -10,7 +10,7 @@ export type Tx = pg.PoolClient;
 export type Q = Pick<pg.Pool, "query">;
 
 export function createPool(connectionString: string, max = 10): Db {
-  const pool = new pg.Pool({ connectionString, max, connectionTimeoutMillis: 3000, statement_timeout: 15000 });
+  const pool = new pg.Pool({ connectionString, options: "-c timezone=UTC", max, connectionTimeoutMillis: 3000, statement_timeout: 15000 });
   pool.on("error", () => {});
   return pool;
 }
