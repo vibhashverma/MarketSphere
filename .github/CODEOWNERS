@@ -1,0 +1,4 @@
+# Replace with real GitHub handles before enabling "Require review from Code Owners"
+*                       @OWNER_PLACEHOLDER
+/database/migrations/   @OWNER_PLACEHOLDER
+/.github/               @OWNER_PLACEHOLDER

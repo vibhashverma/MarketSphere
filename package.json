@@ -1,0 +1,15 @@
+{
+  "name": "marketsphere",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": ["apps/web", "apps/api", "apps/worker", "packages/*"],
+  "scripts": {
+    "dev:api": "npm run dev -w @marketsphere/api",
+    "dev:web": "npm run dev -w @marketsphere/web",
+    "dev:worker": "npm run dev -w @marketsphere/worker",
+    "dev:reco": "powershell -File scripts/dev-reco.ps1",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present"
+  }
+}
