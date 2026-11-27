@@ -1,0 +1,22 @@
+{
+  "lines": [
+    {
+      "sku": "LAMP-001",
+      "seller_id": "s1",
+      "gross_cents": 6998
+    },
+    {
+      "sku": "MUG-002",
+      "seller_id": "s2",
+      "gross_cents": 5000,
+      "category": "books"
+    }
+  ],
+  "default_bps": 1000,
+  "rate_bps": {
+    "s1": 1500
+  },
+  "category_overrides_bps": {
+    "books": 500
+  }
+}

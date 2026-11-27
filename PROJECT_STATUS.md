@@ -1,23 +1,15 @@
 # Project Status
 
-**Current phase:** 1 (Initialization) — complete. Next: Phase 2 (DB & auth).
+**Phase:** 13 (final review) complete for everything executable on this machine. See [docs/final-assessment-report.md](docs/final-assessment-report.md).
 
-## Completed
-- Phase 0 docs (ARCHITECTURE.md, docs/architecture/phase0-analysis.md), evidence folders
-- git repo (`main`, working branch `develop`), PR template, CODEOWNERS (placeholder handle), docs/git-workflow.md
-- npm workspaces: apps/api (Express+TS, helmet/cors/pino, request IDs, /healthz /readyz, graceful shutdown), apps/web (Next 15 App Router + Tailwind 4), apps/worker (skeleton), apps/recommendation (FastAPI), packages/shared-{types,config,validation}
-- .env.example, README with Windows no-Docker run steps
+## Verified (actually run)
+API 77/77 · Python 58/58 (+ruff) · Web unit 13/13 · Playwright 6/6 · tsc clean · next build OK · restore drill PASS · OpenAPI/Postman generated (82 paths / 94 requests) · ER from live schema (42 tables).
 
-## Verification (actually run)
-- `npm run typecheck`: web, api, worker clean
-- API vitest: 3/3 pass; recommendation pytest: 1/1 pass
-- Boot: API :4410 /healthz 200, /readyz 503 (no DB creds yet — expected); FastAPI :8410 /healthz 200; Next dev 200; `next build` OK
+## Not verifiable here / not done
+Docker images (no Docker) · GitHub Actions runs & branch protection (no remote) · live deployment/HTTPS/DNS/CDN (no VM/domain) · real provider integrations (sandbox mocks only) · Redis code path (no Redis).
 
-## Known issues
-- Ports 3000/4000/4100/8000 are used by other processes on this machine → project uses API 4410, reco 8410, web 3000.
-- PostgreSQL 18 running but password for `postgres` unknown to me → need DB credentials before Phase 2 (see README for CREATE USER/DATABASE).
-- No Docker/Redis locally. Prisma not installed yet (Phase 2). CODEOWNERS needs real handle; no GitHub remote yet.
-- `npm audit` reports advisories (not yet triaged; CI scan in Phase 10).
+## Environment notes
+Private dev PostgreSQL cluster in `.pgdata` on port 5455 (`scripts/pg-local.ps1`); other apps occupy 3000/4000/4100/8000 on this machine.
 
-## Next
-Phase 2: Prisma schema + migrations + seed, auth (JWT+refresh rotation), RBAC, audit log.
+## Next (needs owner)
+Create GitHub repo → push → configure protection/environments/secrets → CI runs; provision VM/domain → deploy; machine with Docker → `docker compose up`.

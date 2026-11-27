@@ -1,8 +1,7 @@
-# Evidence checklist
+# Assessment 11 — CI/CD
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] Workflows: `.github/workflows/ci.yml`, `rollback.yml`, `dependabot.yml` (YAML parsed)
+- [x] Local equivalents run: typecheck, ruff, vitest, pytest, Playwright (see assessment-12)
+- [ ] GitHub Actions run history / registry publish / staging+production deployments — **never executed (no remote)**

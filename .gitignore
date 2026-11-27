@@ -11,3 +11,6 @@ coverage/
 uploads/
 *.log
 .pgdata/
+test-results/
+.scratch-*
+nohup.out

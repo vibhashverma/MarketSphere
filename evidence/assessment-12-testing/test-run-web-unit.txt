@@ -1,0 +1,11 @@
+The CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/web
+
+ ✓ tests/lib.test.tsx (13 tests) 389ms
+
+ Test Files  1 passed (1)
+      Tests  13 passed (13)
+   Start at  05:00:46
+   Duration  5.07s (transform 186ms, setup 716ms, collect 516ms, tests 389ms, environment 2.45s, prepare 258ms)
+

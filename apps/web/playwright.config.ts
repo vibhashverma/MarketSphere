@@ -11,7 +11,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never", outputFolder: "../../evidence/assessment-12-testing/playwright-report" }]],
   use: { baseURL: WEB, trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile|@screens/ },
+    { name: "screens", use: { ...devices["Desktop Chrome"] }, grep: /@screens/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
   ],
   webServer: [

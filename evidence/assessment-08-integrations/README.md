@@ -1,8 +1,7 @@
-# Evidence checklist
+# Assessment 08 — Third-party integrations (ALL SANDBOX MOCKS)
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] Webhook signature/dedupe/out-of-order tests: `../assessment-04-security/test-run-security.txt`, `../capstone/`
+- [x] Provider adapters with timeout/retry: `apps/api/src/integrations/`
+- [ ] Real payment/shipping/email/storage provider calls — NOT implemented; mocks are labelled in code, UI footer and docs

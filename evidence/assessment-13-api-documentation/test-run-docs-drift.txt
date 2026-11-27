@@ -1,0 +1,13 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/api
+
+ ✓ tests/docs.test.ts > API documentation > documents every implemented route and nothing that does not exist (no drift)
+ ✓ tests/docs.test.ts > API documentation > every endpoint has a summary, auth mode and examples for bodies/responses where applicable
+ ✓ tests/docs.test.ts > API documentation > serves a valid OpenAPI 3 document and Swagger UI
+ ✓ tests/docs.test.ts > API documentation > exposes Prometheus metrics with route-template labels
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  04:59:14
+   Duration  4.68s (transform 620ms, setup 0ms, collect 2.17s, tests 186ms, environment 1ms, prepare 218ms)
+

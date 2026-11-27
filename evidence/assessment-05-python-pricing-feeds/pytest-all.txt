@@ -1,0 +1,74 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\hp\Desktop\MarketSphere\apps\recommendation\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\hp\Desktop\MarketSphere\apps\recommendation
+configfile: pytest.ini
+plugins: anyio-4.16.0
+collecting ... collected 58 items
+
+tests/test_feeds.py::test_csv_normalization_and_row_level_errors PASSED  [  1%]
+tests/test_feeds.py::test_output_is_deterministic_and_order_independent PASSED [  3%]
+tests/test_feeds.py::test_json_formats_and_aliases PASSED                [  5%]
+tests/test_feeds.py::test_invalid_json_feed_raises_value_error[] PASSED  [  6%]
+tests/test_feeds.py::test_invalid_json_feed_raises_value_error[not json] PASSED [  8%]
+tests/test_feeds.py::test_invalid_json_feed_raises_value_error["str"] PASSED [ 10%]
+tests/test_feeds.py::test_invalid_json_feed_raises_value_error[[1,2]] PASSED [ 12%]
+tests/test_feeds.py::test_invalid_json_feed_raises_value_error[{"x":1}] PASSED [ 13%]
+tests/test_feeds.py::test_csv_missing_columns_and_delimiters PASSED      [ 15%]
+tests/test_feeds.py::test_price_change_warning_for_imports PASSED        [ 17%]
+tests/test_feeds.py::test_parse_price_cents[0-0] PASSED                  [ 18%]
+tests/test_feeds.py::test_parse_price_cents[1-100] PASSED                [ 20%]
+tests/test_feeds.py::test_parse_price_cents[$1,000-100000] PASSED        [ 22%]
+tests/test_feeds.py::test_parse_price_cents[19.999-2000] PASSED          [ 24%]
+tests/test_feeds.py::test_parse_price_cents[5-500] PASSED                [ 25%]
+tests/test_feeds.py::test_parse_price_cents[0.1-10] PASSED               [ 27%]
+tests/test_feeds.py::test_parse_price_cents[0.005-1] PASSED              [ 29%]
+tests/test_feeds.py::test_parse_price_rejects[-1] PASSED                 [ 31%]
+tests/test_feeds.py::test_parse_price_rejects[(5)] PASSED                [ 32%]
+tests/test_feeds.py::test_parse_price_rejects[1e3] PASSED                [ 34%]
+tests/test_feeds.py::test_parse_price_rejects[NaN] PASSED                [ 36%]
+tests/test_feeds.py::test_parse_price_rejects[] PASSED                   [ 37%]
+tests/test_feeds.py::test_parse_price_rejects[12,5] PASSED               [ 39%]
+tests/test_feeds.py::test_parse_price_rejects[1,23,456] PASSED           [ 41%]
+tests/test_feeds.py::test_parse_price_rejects[True] PASSED               [ 43%]
+tests/test_feeds.py::test_parse_price_rejects[9999999999] PASSED         [ 44%]
+tests/test_feeds.py::test_row_cap_is_enforced PASSED                     [ 46%]
+tests/test_feeds.py::test_http_endpoint PASSED                           [ 48%]
+tests/test_health.py::test_healthz PASSED                                [ 50%]
+tests/test_pricing.py::test_basic_percent_and_shipping PASSED            [ 51%]
+tests/test_pricing.py::test_free_shipping_threshold_uses_discounted_subtotal PASSED [ 53%]
+tests/test_pricing.py::test_rounding_is_half_up_not_bankers PASSED       [ 55%]
+tests/test_pricing.py::test_best_single_promotion_wins_and_ties_break_by_code PASSED [ 56%]
+tests/test_pricing.py::test_fixed_discount_never_exceeds_eligible_amount PASSED [ 58%]
+tests/test_pricing.py::test_seller_scoped_and_min_subtotal_and_dates PASSED [ 60%]
+tests/test_pricing.py::test_bulk_promotion_only_applies_to_qualifying_lines PASSED [ 62%]
+tests/test_pricing.py::test_allocation_sums_exactly_and_is_deterministic PASSED [ 63%]
+tests/test_pricing.py::test_golden_vectors_shared_with_typescript[ten_percent_under_free_shipping] PASSED [ 65%]
+tests/test_pricing.py::test_golden_vectors_shared_with_typescript[no_promo_free_shipping] PASSED [ 67%]
+tests/test_pricing.py::test_golden_vectors_shared_with_typescript[fixed_larger_than_cart] PASSED [ 68%]
+tests/test_pricing.py::test_bps_vectors[999@1000] PASSED                 [ 70%]
+tests/test_pricing.py::test_bps_vectors[995@1000] PASSED                 [ 72%]
+tests/test_pricing.py::test_bps_vectors[994@1000] PASSED                 [ 74%]
+tests/test_pricing.py::test_bps_vectors[1@5000] PASSED                   [ 75%]
+tests/test_pricing.py::test_bps_vectors[0@1234] PASSED                   [ 77%]
+tests/test_pricing.py::test_bps_vectors[123456789@275] PASSED            [ 79%]
+tests/test_pricing.py::test_commission_default_override_and_basis PASSED [ 81%]
+tests/test_pricing.py::test_commission_by_seller_sums_match_lines PASSED [ 82%]
+tests/test_pricing.py::test_http_validation_and_auth PASSED              [ 84%]
+tests/test_recommend.py::test_personalised_recs_exclude_purchased_and_explain PASSED [ 86%]
+tests/test_recommend.py::test_cold_start_falls_back_to_popular_with_explanation PASSED [ 87%]
+tests/test_recommend.py::test_sparse_history_is_topped_up_not_empty PASSED [ 89%]
+tests/test_recommend.py::test_related_and_unknown_product PASSED         [ 91%]
+tests/test_recommend.py::test_determinism_on_synthetic_dataset PASSED    [ 93%]
+tests/test_recommend.py::test_incremental_ingest_changes_results PASSED  [ 94%]
+tests/test_recommend.py::test_http_endpoints PASSED                      [ 96%]
+tests/test_recommend.py::test_http_validation_and_safe_errors PASSED     [ 98%]
+tests/test_recommend.py::test_internal_key_required_when_configured PASSED [100%]
+
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  C:\Users\hp\Desktop\MarketSphere\apps\recommendation\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 58 passed, 1 warning in 1.30s ========================

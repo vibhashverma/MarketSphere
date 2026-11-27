@@ -1,8 +1,7 @@
-# Evidence checklist
+# Assessment 10 — Git collaboration
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] `git-log.txt` (history incl. feature-branch merge commits)
+- [x] `.github/pull_request_template.md`, `CODEOWNERS` (placeholder handle), docs/git-workflow.md
+- [ ] Protected-branch settings / real PR reviews (no GitHub remote)

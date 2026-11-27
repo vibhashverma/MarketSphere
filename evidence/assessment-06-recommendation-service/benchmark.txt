@@ -1,0 +1,3 @@
+feed: 20,000 rows normalized in 981 ms (20,394 rows/s); deterministic=True
+quote: 200 lines x 50 promos in 2.62 ms; line discounts sum exactly to total
+recs: index of 45,035 events / 2,000 products built in 631 ms; recommend() median 1.33 ms

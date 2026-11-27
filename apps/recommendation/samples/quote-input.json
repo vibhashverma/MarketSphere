@@ -1,0 +1,36 @@
+{
+  "now": "2026-06-01T00:00:00Z",
+  "lines": [
+    {
+      "sku": "LAMP-001",
+      "seller_id": "s1",
+      "unit_price_cents": 3499,
+      "quantity": 2
+    },
+    {
+      "sku": "MUG-002",
+      "seller_id": "s2",
+      "unit_price_cents": 1250,
+      "quantity": 4
+    }
+  ],
+  "promotions": [
+    {
+      "code": "TEN",
+      "kind": "percent",
+      "value": 10
+    },
+    {
+      "code": "S2BULK",
+      "kind": "bulk",
+      "value": 20,
+      "seller_id": "s2",
+      "min_quantity": 3
+    },
+    {
+      "code": "FIVEOFF",
+      "kind": "fixed",
+      "value": 500
+    }
+  ]
+}

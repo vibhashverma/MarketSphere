@@ -1,0 +1,18 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/api
+
+ ✓ tests/incidents.test.ts > INCIDENT 01 — overselling > REPRODUCE: check-then-update (the legacy approach) oversells under concurrency 414ms
+ ✓ tests/incidents.test.ts > INCIDENT 01 — overselling > FIX: conditional UPDATE + CHECK constraints: exactly one wins, stock never negative, DB refuses direct corruption 1142ms
+ ✓ tests/incidents.test.ts > INCIDENT 02 — stale stock (worker down) > REPRODUCE+FIX: expired holds no longer block sales even if the expiry worker is not running 742ms
+ ✓ tests/incidents.test.ts > INCIDENT 03 — payment/order mismatch > wrong amount, late payment and failed-then-success events never produce a paid order without matching funds 528ms
+ ✓ tests/incidents.test.ts > INCIDENT 04 — slow search > REPRODUCE+FIX: the OR-search can use BOTH trigram indexes (before migration 002 it could only seq-scan) 7084ms
+ ✓ tests/incidents.test.ts > INCIDENT 05 — failed / early shipping callback > a callback that beats our commit is NOT swallowed: first delivery is rejected for retry, the retry applies 520ms
+ ✓ tests/incidents.test.ts > INCIDENT 05 — failed / early shipping callback > bad signature on a callback is rejected without side effects
+ ✓ tests/incidents.test.ts > INCIDENT 06 — duplicate refund > REPRODUCE+FIX: provider times out AFTER refunding; client retries with the same key -> provider is called with the SAME idempotency key (refunded once) 1103ms
+ ✓ tests/incidents.test.ts > INCIDENT 06 — duplicate refund > concurrent duplicate return-receive and cancel+refund never double refund 544ms
+
+ Test Files  1 passed (1)
+      Tests  9 passed (9)
+   Start at  04:58:53
+   Duration  16.97s (transform 650ms, setup 0ms, collect 2.33s, tests 12.09s, environment 0ms, prepare 221ms)
+

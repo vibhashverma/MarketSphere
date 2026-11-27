@@ -16,9 +16,10 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
-    "docs:api": "npx tsx scripts/gen-api-docs.ts",
+    "docs:api": "npx tsx scripts/gen-api-docs.mts",
     "db:migrate": "npm run migrate -w @marketsphere/api",
     "db:seed": "npm run seed -w @marketsphere/api",
-    "test:py": "cd apps/recommendation && .venvScriptspython -m pytest -q"
+    "test:py": "cd apps/recommendation && .venvScriptspython -m pytest -q",
+    "docs:er": "node --env-file=.env --import tsx scripts/gen-er.mts"
   }
 }

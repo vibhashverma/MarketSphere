@@ -1,0 +1,11 @@
+
+Running 6 tests using 1 worker
+
+  ok 1 [desktop] › e2e\journeys.spec.ts:15:1 › storefront is browsable anonymously: search, filter and product detail (3.1s)
+  ok 2 [desktop] › e2e\journeys.spec.ts:30:1 › validation + failure paths: bad login, short password registration (1.5s)
+  ok 3 [desktop] › e2e\journeys.spec.ts:46:1 › authorization: customers cannot see staff areas; anonymous users are redirected to login (2.2s)
+  ok 4 [desktop] › e2e\journeys.spec.ts:58:1 › customer journey: register -> add to cart -> checkout -> pay (sandbox) -> order paid (3.4s)
+  ok 5 [desktop] › e2e\journeys.spec.ts:95:1 › seller fulfils the order; admin sees it in the dashboard (3.2s)
+  ok 6 [mobile] › e2e\journeys.spec.ts:117:1 › catalog stays usable on a phone viewport @mobile (1.8s)
+
+  6 passed (35.3s)

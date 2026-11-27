@@ -1,8 +1,7 @@
-# Evidence checklist
+# Assessment 14 — Deployment
 
-- [ ] Source/commit refs
-- [ ] Test run output
-- [ ] Docs
-- [ ] Screenshots/API examples/logs
+Evidence checklist (ticked ⇒ the file/artifact exists in this folder or the referenced path).
 
-_Only tick items whose artifacts exist in this folder._
+- [x] Runbook: docs/deployment/deployment.md; scripts: `scripts/deploy.sh`, `backup.sh`, `restore-drill.ps1`
+- [x] `restore-drill-output.txt` — backup→restore validation PASSED locally
+- [ ] Live URL, HTTPS certificate, DNS, CDN, private-DB network proof, monitoring dashboards — **NOT deployed**

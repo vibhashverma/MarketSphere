@@ -1,0 +1,29 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/api
+
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > runs end-to-end with correct money, stock, commission and states 1919ms
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > cancelling a paid order restocks, reverses commission and refunds in full; shipped orders cannot be cancelled 624ms
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > failed provider refund rolls back capacity and can be retried 992ms
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > late payment on a cancelled/expired order is refunded automatically by the worker 610ms
+ ✓ tests/lifecycle.test.ts > discounts: abuse protection > per-customer limit and global cap hold under concurrency; cancelled orders return the redemption 1657ms
+ ✓ tests/lifecycle.test.ts > discounts: abuse protection > rejects unknown/expired codes and sellers cannot create platform-wide discounts 480ms
+ ✓ tests/catalog-inventory.test.ts > catalog discovery > search, filter, sort and paginate with correct totals; hides draft/suspended/out-of-scope items 546ms
+ ✓ tests/catalog-inventory.test.ts > catalog discovery > product detail exposes variants/availability but never drafts
+ ✓ tests/catalog-inventory.test.ts > catalog discovery > seller product CRUD validates input and enforces unique SKU 371ms
+ ✓ tests/catalog-inventory.test.ts > inventory management > adjustments are idempotent, ledgered, and cannot break the reserved<=on_hand invariant 795ms
+ ✓ tests/catalog-inventory.test.ts > inventory management > warehouse transfers move stock atomically and refuse to move reserved units 487ms
+ ✓ tests/catalog-inventory.test.ts > pure logic > money math is integer-exact with half-up rounding
+ ✓ tests/catalog-inventory.test.ts > pure logic > order state machine allows only declared transitions
+ ✓ tests/catalog-inventory.test.ts > pure logic > webhook signatures: valid, tampered, stale, malformed
+ ✓ tests/catalog-inventory.test.ts > reporting and notifications > admin overview and seller summary reflect paid orders; notifications are per-user 779ms
+ ✓ tests/catalog-inventory.test.ts > reporting and notifications > disputes: only parties and staff can see; seller reply moves status; staff resolve 910ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > falls back to local popular items, labelled honestly, when the service is down 474ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > hydrates service recommendations with live catalog data and drops unknown/unpurchasable ids 457ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > cart quote uses the pricing service when available and the local calculator when not 491ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > paid orders enqueue purchase events; failures are retried then recorded, never blocking the order 548ms
+
+ Test Files  3 passed (3)
+      Tests  20 passed (20)
+   Start at  04:58:26
+   Duration  21.54s (transform 712ms, setup 0ms, collect 5.44s, tests 12.38s, environment 1ms, prepare 668ms)
+

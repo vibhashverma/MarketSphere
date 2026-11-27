@@ -1,0 +1,86 @@
+
+ RUN  v2.1.9 C:/Users/hp/Desktop/MarketSphere/apps/api
+
+ ✓ tests/security.test.ts > seller ownership (IDOR) > seller A cannot read/modify/delete seller B's products, variants, inventory or orders 1239ms
+ ✓ tests/security.test.ts > seller ownership (IDOR) > a seller only sees their own line items in a mixed-seller order 778ms
+ ✓ tests/security.test.ts > customer privacy > customers cannot read, cancel, pay, return or dispute another customer's order 705ms
+ ✓ tests/security.test.ts > customer privacy > cart is per-user and server-priced 658ms
+ ✓ tests/security.test.ts > customer privacy > checkout requires an Idempotency-Key and valid address 682ms
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > customers and sellers cannot use admin/support/warehouse endpoints 750ms
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > customers cannot self-assign roles; admin changes are audited and cannot lock out self 740ms
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > support lookups are audited; support cannot manage catalog or settlements
+ ✓ tests/security.test.ts > RBAC: privileged endpoints > seller onboarding: approval gates selling; only admin can approve; decisions are final 697ms
+ ✓ tests/security.test.ts > webhook verification > rejects missing, wrong, tampered and stale signatures; accepts valid 567ms
+ ✓ tests/security.test.ts > uploads and input handling > accepts real images only (magic-byte sniffing), enforces size, serves with nosniff 501ms
+ ✓ tests/security.test.ts > uploads and input handling > malformed JSON and oversize bodies return safe errors without stack traces
+ ✓ tests/security.test.ts > uploads and input handling > SQL-injection style input is treated as data
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > runs end-to-end with correct money, stock, commission and states 1949ms
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > cancelling a paid order restocks, reverses commission and refunds in full; shipped orders cannot be cancelled 589ms
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > failed provider refund rolls back capacity and can be retried 1003ms
+ ✓ tests/lifecycle.test.ts > order lifecycle: pay -> pack -> partial ship -> deliver -> review -> return -> refund -> settle > late payment on a cancelled/expired order is refunded automatically by the worker 637ms
+ ✓ tests/lifecycle.test.ts > discounts: abuse protection > per-customer limit and global cap hold under concurrency; cancelled orders return the redemption 1528ms
+ ✓ tests/lifecycle.test.ts > discounts: abuse protection > rejects unknown/expired codes and sellers cannot create platform-wide discounts 496ms
+ ✓ tests/incidents.test.ts > INCIDENT 01 — overselling > REPRODUCE: check-then-update (the legacy approach) oversells under concurrency 491ms
+ ✓ tests/incidents.test.ts > INCIDENT 01 — overselling > FIX: conditional UPDATE + CHECK constraints: exactly one wins, stock never negative, DB refuses direct corruption 1077ms
+ ✓ tests/incidents.test.ts > INCIDENT 02 — stale stock (worker down) > REPRODUCE+FIX: expired holds no longer block sales even if the expiry worker is not running 717ms
+ ✓ tests/incidents.test.ts > INCIDENT 03 — payment/order mismatch > wrong amount, late payment and failed-then-success events never produce a paid order without matching funds 473ms
+ ✓ tests/incidents.test.ts > INCIDENT 04 — slow search > REPRODUCE+FIX: the OR-search can use BOTH trigram indexes (before migration 002 it could only seq-scan) 7163ms
+ ✓ tests/incidents.test.ts > INCIDENT 05 — failed / early shipping callback > a callback that beats our commit is NOT swallowed: first delivery is rejected for retry, the retry applies 536ms
+ ✓ tests/incidents.test.ts > INCIDENT 05 — failed / early shipping callback > bad signature on a callback is rejected without side effects
+ ✓ tests/incidents.test.ts > INCIDENT 06 — duplicate refund > REPRODUCE+FIX: provider times out AFTER refunding; client retries with the same key -> provider is called with the SAME idempotency key (refunded once) 1000ms
+ ✓ tests/incidents.test.ts > INCIDENT 06 — duplicate refund > concurrent duplicate return-receive and cancel+refund never double refund 537ms
+ ✓ tests/catalog-inventory.test.ts > catalog discovery > search, filter, sort and paginate with correct totals; hides draft/suspended/out-of-scope items 684ms
+ ✓ tests/catalog-inventory.test.ts > catalog discovery > product detail exposes variants/availability but never drafts
+ ✓ tests/catalog-inventory.test.ts > catalog discovery > seller product CRUD validates input and enforces unique SKU 477ms
+ ✓ tests/catalog-inventory.test.ts > inventory management > adjustments are idempotent, ledgered, and cannot break the reserved<=on_hand invariant 749ms
+ ✓ tests/catalog-inventory.test.ts > inventory management > warehouse transfers move stock atomically and refuse to move reserved units 519ms
+ ✓ tests/catalog-inventory.test.ts > pure logic > money math is integer-exact with half-up rounding
+ ✓ tests/catalog-inventory.test.ts > pure logic > order state machine allows only declared transitions
+ ✓ tests/catalog-inventory.test.ts > pure logic > webhook signatures: valid, tampered, stale, malformed
+ ✓ tests/catalog-inventory.test.ts > reporting and notifications > admin overview and seller summary reflect paid orders; notifications are per-user 797ms
+ ✓ tests/catalog-inventory.test.ts > reporting and notifications > disputes: only parties and staff can see; seller reply moves status; staff resolve 900ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > two customers buy the last item simultaneously -> exactly one reserves it, stock never negative 816ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > 20 concurrent buyers, 5 units -> exactly 5 succeed, never oversold 4785ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > multi-item carts in opposite order do not deadlock or partially reserve 930ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > same customer double-submits checkout with the same Idempotency-Key -> one order 469ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > duplicate payment webhooks (x5 concurrent) -> one captured payment, one paid transition, stock consumed once 522ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > different event ids for the same payment do not double-apply (state guard) 500ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > duplicate/concurrent refunds: same key -> one refund; distinct keys cannot exceed payment 759ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > expired reservations are released by the worker; stock is purchasable again; maintenance is idempotent 978ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > payment after expiry never resurrects the order or stock 478ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > amount-mismatch payment event never marks the order paid 459ms
+ ✓ tests/capstone.test.ts > CAPSTONE: last unit race > failed jobs are recorded and can be retried by an admin (controlled recovery) 379ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > falls back to local popular items, labelled honestly, when the service is down 493ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > hydrates service recommendations with live catalog data and drops unknown/unpurchasable ids 481ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > cart quote uses the pricing service when available and the local calculator when not 520ms
+ ✓ tests/discovery.test.ts > recommendation service integration (degraded + healthy) > paid orders enqueue purchase events; failures are retried then recorded, never blocking the order 544ms
+ ✓ tests/auth.test.ts > auth > registers a customer and returns tokens
+ ✓ tests/auth.test.ts > auth > rejects duplicate email (case-insensitive)
+ ✓ tests/auth.test.ts > auth > rejects invalid input with details
+ ✓ tests/auth.test.ts > auth > rejects wrong password with generic message
+ ✓ tests/auth.test.ts > auth > GET /me requires a valid token
+ ✓ tests/auth.test.ts > auth > rejects expired and wrongly-signed tokens
+ ✓ tests/auth.test.ts > auth > rotates refresh tokens and detects reuse (revokes family)
+ ✓ tests/auth.test.ts > auth > logout revokes the refresh token
+ ✓ tests/auth.test.ts > auth > rate limits login attempts 313ms
+ ✓ tests/auth.test.ts > auth > writes audit log entries
+ ✓ tests/docs.test.ts > API documentation > documents every implemented route and nothing that does not exist (no drift)
+ ✓ tests/docs.test.ts > API documentation > every endpoint has a summary, auth mode and examples for bodies/responses where applicable
+ ✓ tests/docs.test.ts > API documentation > serves a valid OpenAPI 3 document and Swagger UI
+ ✓ tests/docs.test.ts > API documentation > exposes Prometheus metrics with route-template labels
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > bps 999@1000 -> 100
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > bps 995@1000 -> 100
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > bps 994@1000 -> 99
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > bps 1@5000 -> 1
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > bps 0@1234 -> 0
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > bps 123456789@275 -> 3395062
+ ✓ tests/parity.test.ts > TS/Python money parity (shared golden vectors) > shipping rule: no_promo_free_shipping
+ ✓ tests/health.test.ts > health > healthz ok + request id
+ ✓ tests/health.test.ts > health > readyz ok with DB
+ ✓ tests/health.test.ts > health > unknown route -> enveloped 404 echoing request id
+
+ Test Files  10 passed (10)
+      Tests  77 passed (77)
+   Start at  04:59:23
+   Duration  67.55s (transform 858ms, setup 0ms, collect 15.50s, tests 44.69s, environment 3ms, prepare 2.11s)
+
