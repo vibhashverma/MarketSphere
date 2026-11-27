@@ -1,7 +1,7 @@
 import { describe, it, expect, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
-import { app, db, env, uniq, PW, authed } from "./helpers.js";
+import { app, db, env, providers, uniq, PW, authed } from "./helpers.js";
 import { createApp } from "../src/app.js";
 
 afterAll(() => db.end());
@@ -61,7 +61,7 @@ describe("auth", () => {
     expect((await request(app).post("/api/v1/auth/refresh").send({ refreshToken: l.body.data.refreshToken })).status).toBe(401);
   });
   it("rate limits login attempts", async () => {
-    const limited = createApp({ db, env }, { authRateLimit: 3 });
+    const limited = createApp({ db, env, providers }, { authRateLimit: 3 });
     const codes: number[] = [];
     for (let i = 0; i < 5; i++) codes.push((await request(limited).post("/api/v1/auth/login").send({ email, password: "WrongPass123" })).status);
     expect(codes.slice(0, 3)).toEqual([401, 401, 401]);

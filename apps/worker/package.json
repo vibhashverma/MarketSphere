@@ -8,6 +8,6 @@
     "start": "tsx --env-file=../../.env src/index.ts",
     "typecheck": "tsc --noEmit"
   },
-  "dependencies": { "@marketsphere/shared-config": "*", "pg": "^8.13.1", "pino": "^9.5.0" },
-  "devDependencies": { "@types/node": "^22.10.0", "@types/pg": "^8.11.10", "tsx": "^4.19.2", "typescript": "^5.7.2" }
+  "dependencies": { "@marketsphere/shared-config": "*", "@marketsphere/shared-types": "*", "@marketsphere/api": "*" },
+  "devDependencies": { "@types/node": "^22.10.0", "tsx": "^4.19.2", "typescript": "^5.7.2" }
 }

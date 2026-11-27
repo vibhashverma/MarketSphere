@@ -1,12 +1,14 @@
 import request from "supertest";
 import { loadEnv } from "@marketsphere/shared-config";
+import { defaultProviders, type Providers } from "../src/context.js";
 import { createApp } from "../src/app.js";
 import { createPool } from "../src/db.js";
 import { createUser } from "../src/db/seed.js";
 
 export const env = loadEnv();
 export const db = createPool(env.DATABASE_URL, 10);
-export const app = createApp({ db, env }, { authRateLimit: 10_000, globalRateLimit: 100_000 });
+export const providers: Providers = defaultProviders(env);
+export const app = createApp({ db, env, providers }, { authRateLimit: 10_000, globalRateLimit: 100_000 });
 export const PW = "Passw0rd!test";
 
 let n = 0;

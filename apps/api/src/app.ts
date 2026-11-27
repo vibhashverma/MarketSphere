@@ -32,7 +32,7 @@ export function createApp(ctx: Ctx, opts: AppOptions = {}) {
   app.use(pinoHttp({ logger, genReqId: (req) => String(req.id) }));
   app.use(helmet());
   app.use(cors({ origin: ctx.env.WEB_ORIGIN, credentials: true }));
-  app.use(express.json({ limit: "100kb" }));
+  app.use(express.json({ limit: "100kb", verify: (req, _res, buf) => { (req as express.Request).rawBody = buf; } }));
 
   const limiterBase = { standardHeaders: true, legacyHeaders: false } as const;
   const onLimit = (req: express.Request, res: express.Response) =>
