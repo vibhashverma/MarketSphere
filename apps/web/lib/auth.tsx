@@ -19,8 +19,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const token = useSyncExternalStore(tokenStore.subscribe, () => tokenStore.get()?.accessToken ?? null, () => null);
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  // Wait for hydration: the server snapshot of the token store is always null, so deciding "logged out"
+  // before the first client render would wrongly bounce a logged-in user on a hard reload.
+  const [ready, setReady] = useState(false);
+  useEffect(() => setReady(true), []);
 
   useEffect(() => {
+    if (!ready) return;
     let alive = true;
     if (!token) {
       setUser(null);
@@ -34,7 +39,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => {
       alive = false;
     };
-  }, [token]);
+  }, [token, ready]);
 
   const finish = useCallback((d: { user: User; accessToken: string; refreshToken: string }) => {
     tokenStore.set({ accessToken: d.accessToken, refreshToken: d.refreshToken });

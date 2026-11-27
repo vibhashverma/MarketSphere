@@ -46,7 +46,9 @@ export const tokenStore = {
 async function refreshTokens(): Promise<boolean> {
   const t = tokenStore.get();
   if (!t) return false;
-  refreshing ??= (async () => {
+  // Single-flight: concurrent 401s share one refresh; the slot is freed as soon as it settles so a
+  // later expiry always triggers a fresh attempt (never reuse a stale resolved result).
+  const p = (refreshing ??= (async () => {
     try {
       const res = await fetch(`${API_BASE}/auth/refresh`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ refreshToken: t.refreshToken }) });
       if (!res.ok) return false;
@@ -55,13 +57,15 @@ async function refreshTokens(): Promise<boolean> {
       return true;
     } catch {
       return false;
-    } finally {
-      setTimeout(() => (refreshing = null), 0);
     }
-  })();
-  const ok = await refreshing;
-  if (!ok) tokenStore.set(null);
-  return ok;
+  })());
+  try {
+    const ok = await p;
+    if (!ok) tokenStore.set(null);
+    return ok;
+  } finally {
+    if (refreshing === p) refreshing = null;
+  }
 }
 
 export interface ReqOpts {
