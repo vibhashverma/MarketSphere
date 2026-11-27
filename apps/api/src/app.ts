@@ -8,6 +8,8 @@ import { logger } from "./logger.js";
 import type { Ctx } from "./context.js";
 import { AppError } from "./errors.js";
 import { registerRoutes } from "./routes/index.js";
+import { metricsMiddleware, registry } from "./metrics.js";
+import { mountDocs } from "./docs/serve.js";
 
 export interface AppOptions {
   authRateLimit?: number;
@@ -29,7 +31,9 @@ export function createApp(ctx: Ctx, opts: AppOptions = {}) {
     res.setHeader("X-Request-Id", id);
     next();
   });
+  app.use(metricsMiddleware);
   app.use(pinoHttp({ logger, genReqId: (req) => String(req.id) }));
+  mountDocs(app); // Swagger UI has its own relaxed CSP, so it is mounted before global helmet
   app.use(helmet());
   app.use(cors({ origin: ctx.env.WEB_ORIGIN, credentials: true }));
   app.use(express.json({ limit: "100kb", verify: (req, _res, buf) => { (req as express.Request).rawBody = buf; } }));
@@ -51,6 +55,13 @@ export function createApp(ctx: Ctx, opts: AppOptions = {}) {
     } catch {
       res.status(503).json({ status: "degraded", service: "api" });
     }
+  });
+
+  /** Prometheus metrics. In production keep this behind the reverse proxy (internal only) and/or set METRICS_TOKEN. */
+  app.get("/metrics", async (req, res) => {
+    const token = process.env.METRICS_TOKEN;
+    if (token && req.header("authorization") !== `Bearer ${token}`) return res.status(401).end();
+    res.set("Content-Type", registry.contentType).send(await registry.metrics());
   });
 
   registerRoutes(app, ctx);

@@ -35,7 +35,7 @@ describe("api client", () => {
     const e = (await api("/x", { auth: false }).catch((x) => x)) as ApiError;
     expect(e).toBeInstanceOf(ApiError);
     expect(e).toMatchObject({ status: 400, code: "BAD_REQUEST", requestId: "r-1" });
-    expect(e.details[0].path).toBe("email");
+    expect(e.details?.[0]?.path).toBe("email");
   });
   it("reports network failure with a friendly message (no stack traces)", async () => {
     vi.spyOn(globalThis, "fetch").mockRejectedValue(new TypeError("fetch failed"));

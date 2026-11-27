@@ -6,7 +6,8 @@ import { unprocessable } from "../../errors.js";
 import { applyDiscount } from "../../lib/discounts.js";
 import { shippingFor } from "../../lib/money.js";
 import { audit } from "../../lib/audit.js";
-import { reserveStock } from "../inventory/engine.js";
+import { expireStaleReservations, reserveStock } from "../inventory/engine.js";
+import { businessEvents } from "../../metrics.js";
 import { withRetry } from "../../integrations/index.js";
 
 export const checkoutSchema = z.object({
@@ -86,6 +87,8 @@ export async function checkout(ctx: Ctx, userId: string, key: string, input: z.i
           [orderId, l.seller_id, l.variant_id, l.title, l.sku, l.price_cents, l.quantity],
         );
       }
+      // Lazy expiry: if the worker is down, stale holds must not make sellable stock look sold out.
+      await expireStaleReservations(tx, 50);
       const expires = new Date(Date.now() + ctx.env.RESERVATION_TTL_MINUTES * 60_000);
       await reserveStock(tx, orderId, lines.map((l) => ({ variantId: l.variant_id, quantity: l.quantity })), expires, userId);
 
@@ -106,5 +109,6 @@ export async function checkout(ctx: Ctx, userId: string, key: string, input: z.i
     }
     throw e;
   }
+  businessEvents.inc({ event: "order_created" });
   return { order: await loadOrder(ctx.db, orderId), replayed: false };
 }

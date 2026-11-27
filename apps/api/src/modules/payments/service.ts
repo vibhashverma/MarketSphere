@@ -8,6 +8,7 @@ import { consumeReservations, releaseReservations } from "../inventory/engine.js
 import { transitionOrder } from "../orders/state.js";
 import { notify } from "../notifications/service.js";
 import { releaseDiscount } from "../../lib/discounts.js";
+import { businessEvents } from "../../metrics.js";
 
 export interface PaymentEvent {
   provider: string;
@@ -63,6 +64,7 @@ export async function processPaymentEvent(ctx: Ctx, ev: PaymentEvent, requestId?
         await notify(tx, order.customer_id, "order.paid", `Payment received for ${order.order_number}`, "", ctx);
         await audit(tx, { action: "payment.captured", entityType: "payment", entityId: p.id, metadata: { orderId: order.id }, requestId });
         await mark("processed");
+        businessEvents.inc({ event: "payment_captured" });
         return { status: "processed" as const };
       }
       // Late payment for an expired/cancelled order: capture then flag for automatic refund.
@@ -156,5 +158,6 @@ export async function createRefund(ctx: Ctx, r: RefundInput) {
     await audit(tx, { actor: r.actor, action: "refund.completed", entityType: "refund", entityId: row.id, metadata: { amountCents: r.amountCents, paymentId: r.paymentId }, requestId: r.requestId });
     return row;
   });
+  businessEvents.inc({ event: "refund_completed" });
   return { ...done, replayed: false };
 }
