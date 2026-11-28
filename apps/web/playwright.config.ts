@@ -11,7 +11,8 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never", outputFolder: "../../evidence/assessment-12-testing/playwright-report" }]],
   use: { baseURL: WEB, trace: "retain-on-failure", screenshot: "only-on-failure" },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile|@screens/ },
+    { name: "desktop", use: { ...devices["Desktop Chrome"] }, grepInvert: /@mobile|@screens|@demo/ },
+    { name: "demo", use: { ...devices["Desktop Chrome"], viewport: { width: 1280, height: 800 }, video: { mode: "on", size: { width: 1280, height: 800 } }, launchOptions: { slowMo: 120 } }, grep: /@demo/ },
     { name: "screens", use: { ...devices["Desktop Chrome"] }, grep: /@screens/ },
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
   ],
