@@ -2,6 +2,11 @@
 
 Multi-vendor commerce, inventory & order platform — Next.js (App Router, TypeScript, Tailwind) · Express REST API · FastAPI pricing/feeds/recommendations · PostgreSQL · PostgreSQL-backed worker. **Synthetic data and sandbox mocks only** (see [known limitations](docs/known-limitations.md)).
 
+## Live demo
+**https://marketsphere-e70ddb.eastasia.cloudapp.azure.com** · [API docs](https://marketsphere-e70ddb.eastasia.cloudapp.azure.com/api/docs/)
+
+Single Azure VM without Docker ([deployment notes](docs/deployment/deployment.md)). Synthetic data and sandbox payments only — do not enter real personal or payment information. You can browse without an account or register a new one; the demo account passwords on the live site differ from the local one below and are not published. The site may be offline when the VM is stopped.
+
 | Doc | |
 |---|---|
 | [ARCHITECTURE.md](ARCHITECTURE.md) | services, data ownership, concurrency design, trade-offs |
