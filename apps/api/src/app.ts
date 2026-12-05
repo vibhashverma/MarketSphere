@@ -43,10 +43,17 @@ export function createApp(ctx: Ctx, opts: AppOptions = {}) {
   app.use(express.json({ limit: "100kb", verify: (req, _res, buf) => { (req as express.Request).rawBody = buf; } }));
 
   // Shared counters across API replicas when Redis is configured; fail-open if Redis is down (availability over strictness).
-  const redis = ctx.env.REDIS_URL ? new Redis(ctx.env.REDIS_URL, { maxRetriesPerRequest: 1, enableOfflineQueue: false, lazyConnect: true }) : null;
+  const redis = ctx.env.REDIS_URL ? new Redis(ctx.env.REDIS_URL, { maxRetriesPerRequest: 1 }) : null;
   redis?.on("error", () => {});
-  const storeFor = (prefix: string): Store | undefined =>
-    opts.rateLimitStore?.(prefix) ?? (redis ? new RedisStore({ prefix: `rl:${prefix}:`, sendCommand: (...args: string[]) => redis.call(args[0]!, ...args.slice(1)) as never }) : undefined);
+  const redisStore = (client: Redis, prefix: string): Store => {
+    const store = new RedisStore({ prefix: `rl:${prefix}:`, sendCommand: (...args: string[]) => client.call(args[0]!, ...args.slice(1)) as never });
+    // The store loads its Lua scripts in the constructor and reloads them on first use; an outage at boot must not crash the process.
+    const loading = store as unknown as { incrementScriptSha: Promise<string>; getScriptSha: Promise<string> };
+    loading.incrementScriptSha.catch(() => {});
+    loading.getScriptSha.catch(() => {});
+    return store;
+  };
+  const storeFor = (prefix: string): Store | undefined => opts.rateLimitStore?.(prefix) ?? (redis ? redisStore(redis, prefix) : undefined);
   const limiterBase = { standardHeaders: true, legacyHeaders: false, passOnStoreError: true } as const;
   const onLimit = (req: express.Request, res: express.Response) =>
     res.status(429).json(envelope(req, "RATE_LIMITED", "Too many requests, slow down"));

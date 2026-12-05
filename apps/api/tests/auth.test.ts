@@ -1,3 +1,4 @@
+import { MemoryStore } from "express-rate-limit";
 import { describe, it, expect, afterAll } from "vitest";
 import request from "supertest";
 import jwt from "jsonwebtoken";
@@ -61,7 +62,7 @@ describe("auth", () => {
     expect((await request(app).post("/api/v1/auth/refresh").send({ refreshToken: l.body.data.refreshToken })).status).toBe(401);
   });
   it("rate limits login attempts", async () => {
-    const limited = createApp({ db, env, providers }, { authRateLimit: 3 });
+    const limited = createApp({ db, env, providers }, { authRateLimit: 3, rateLimitStore: () => new MemoryStore() }) /* isolated counters even when Redis is configured */;
     const codes: number[] = [];
     for (let i = 0; i < 5; i++) codes.push((await request(limited).post("/api/v1/auth/login").send({ email, password: "WrongPass123" })).status);
     expect(codes.slice(0, 3)).toEqual([401, 401, 401]);
