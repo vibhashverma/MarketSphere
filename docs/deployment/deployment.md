@@ -1,6 +1,6 @@
 # Deployment (Assessments 09, 11, 14)
 
-> **Status honesty:** nothing in this document has been deployed. The backup/restore drill *was* executed locally ([evidence](../../evidence/assessment-14-deployment/restore-drill-output.txt)). Docker, CI, VM, DNS and HTTPS steps are a tested-on-paper runbook until someone provides a VM/domain/GitHub remote.
+> **Status:** on 2026-12-05 a demo (synthetic data, sandbox payments, development mode for the sandbox Pay button) was deployed without Docker to an Azure VM: https://marketsphere-e70ddb.eastasia.cloudapp.azure.com (section G). Smoke-tested: pages, login, cart, checkout, sandbox payment. The backup/restore drill was executed locally ([evidence](../../evidence/assessment-14-deployment/restore-drill-output.txt)). The Docker runbook (sections B, D) has not been run on a server.
 
 ## A. Run locally WITHOUT Docker (Windows PowerShell) — verified on this machine
 ```powershell
@@ -65,10 +65,11 @@ Design: `edge` network (web, api) and an `internal: true` network (db, redis, re
 ## F. CI/CD (`.github/workflows/ci.yml`, `deploy.yml`)
 CI: typecheck + ruff → API tests (Postgres+Redis services) → Python tests + benchmark → web tests + build → migration validation → Playwright E2E → security (npm audit, pip-audit, gitleaks, CodeQL) → compose validation + image builds (pushed to GHCR on push events) + Trivy on pull requests.
 
-CD: `deploy.yml` runs after CI succeeds on `main` (or manually), connects to the Azure VM over SSH, checks out that commit, builds on the VM, takes a `pg_dump` backup, restarts and health-checks `/readyz`. **Rollback:** run the workflow manually with an older commit SHA. There is no automatic rollback; migrations are forward-only.
+CD: `deploy.yml` runs after CI succeeds on `main` (or manually), connects to the Azure VM over SSH and runs that commit's `scripts/vm-setup.sh`: checkout, build on the VM, `pg_dump` backup, migrate, restart, health check. **Rollback:** run the workflow manually with an older commit SHA. There is no automatic rollback; migrations are forward-only.
 
-## G. Azure setup (Azure for Students; not yet completed)
-1. Cloud Shell: `DEMO_PAY=true bash azure-deploy.sh <email>` (`scripts/azure-deploy.sh`; override `SIZE`/`REGION` if capacity or policy blocks).
+## G. Azure setup (Azure for Students, without Docker)
+The VM runs Node, PostgreSQL 16, FastAPI (Python 3.12) and Caddy as systemd services (`ms-api`, `ms-worker`, `ms-reco`, `ms-web`); Redis is not installed (in-memory rate limiting). Logs: `journalctl -u ms-api`.
+1. `DEMO_PAY=true bash scripts/azure-deploy.sh <email>` with a logged-in Azure CLI (override `SIZE`/`REGION` if capacity or policy blocks).
 2. Cloud Shell: `bash azure-github-setup.sh` (`scripts/azure-github-setup.sh`).
 3. GitHub repository secrets: `AZURE_VM_HOST`, `AZURE_VM_SSH_KEY`.
 4. Actions → "Deploy to Azure VM" → Run workflow. Branch protection on `main` is still to be configured.
