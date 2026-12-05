@@ -146,7 +146,7 @@ jobs:
       - name: Run E2E (starts API, FastAPI, Next via playwright webServer)
         working-directory: apps/web
         run: |
-          npx playwright test
+          npx playwright test --project=desktop --project=mobile
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: playwright-report, path: evidence/assessment-12-testing/playwright-report }
@@ -183,7 +183,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - id: meta
-        run: echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+        run: |
+          echo "tag=sha-${GITHUB_SHA::12}" >> "$GITHUB_OUTPUT"
+          echo "image=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
       - name: Validate compose files
         run: |
           cp .env.example .env
@@ -202,39 +204,6 @@ jobs:
           docker buildx build $PUSH -f docker/reco.Dockerfile -t $IMG/recommendation:${{ steps.meta.outputs.tag }} .
           docker buildx build $PUSH -f docker/web.Dockerfile  --build-arg NEXT_PUBLIC_API_URL=https://staging.example.invalid/api/v1 -t $IMG/web:${{ steps.meta.outputs.tag }} .
       - name: Image vulnerability scan (Trivy)
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         if: github.event_name != 'push'
-        with: { image-ref: "ghcr.io/${{ github.repository }}/api:${{ steps.meta.outputs.tag }}", severity: "CRITICAL", exit-code: "1", ignore-unfixed: true }
-
-  deploy-staging:
-    name: Deploy to staging
-    runs-on: ubuntu-latest
-    needs: [docker, e2e, security]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/develop'
-    environment: { name: staging, url: "${{ vars.STAGING_URL }}" }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy over SSH (skipped with a clear message if secrets are not configured)
-        env:
-          SSH_KEY: ${{ secrets.STAGING_SSH_KEY }}
-          SSH_HOST: ${{ secrets.STAGING_SSH_HOST }}
-        run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_HOST" ]; then echo "::warning::STAGING_SSH_* secrets not set - deployment NOT performed"; exit 0; fi
-          ./scripts/deploy.sh staging "${{ needs.docker.outputs.tag }}"
-
-  deploy-production:
-    name: Deploy to production (manual approval)
-    runs-on: ubuntu-latest
-    needs: [docker, e2e, security]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
-    # Configure required reviewers on the "production" environment: the job pauses until a human approves.
-    environment: { name: production, url: "${{ vars.PRODUCTION_URL }}" }
-    steps:
-      - uses: actions/checkout@v4
-      - name: Deploy (records previous tag for rollback)
-        env:
-          SSH_KEY: ${{ secrets.PRODUCTION_SSH_KEY }}
-          SSH_HOST: ${{ secrets.PRODUCTION_SSH_HOST }}
-        run: |
-          if [ -z "$SSH_KEY" ] || [ -z "$SSH_HOST" ]; then echo "::warning::PRODUCTION_SSH_* secrets not set - deployment NOT performed"; exit 0; fi
-          ./scripts/deploy.sh production "${{ needs.docker.outputs.tag }}"
+        with: { image-ref: "${{ steps.meta.outputs.image }}/api:${{ steps.meta.outputs.tag }}", severity: "CRITICAL", exit-code: "1", ignore-unfixed: true }

@@ -10,18 +10,27 @@ import { audit } from "../../lib/audit.js";
 import { sellerIdFor } from "../../lib/seller.js";
 import { authenticate, can, requirePerm } from "../../middleware/auth.js";
 
-const productBody = z.object({
+// PATCH schemas carry no defaults: Zod applies them even under .partial(), which would overwrite stored values.
+const productPatch = z.object({
   title: z.string().trim().min(2).max(200),
-  description: z.string().trim().max(5000).default(""),
+  description: z.string().trim().max(5000),
   categoryId: z.string().uuid().nullable().optional(),
-  status: z.enum(["draft", "active", "archived"]).default("draft"),
+  status: z.enum(["draft", "active", "archived"]),
 });
-const variantBody = z.object({
+const productBody = productPatch.extend({
+  description: productPatch.shape.description.default(""),
+  status: productPatch.shape.status.default("draft"),
+});
+const variantPatch = z.object({
   sku: z.string().trim().min(2).max(64).regex(/^[A-Za-z0-9._-]+$/),
   name: z.string().trim().min(1).max(100),
-  attributes: z.record(z.string().max(50), z.string().max(100)).default({}),
+  attributes: z.record(z.string().max(50), z.string().max(100)),
   priceCents: z.number().int().min(0).max(100_000_000),
-  isActive: z.boolean().default(true),
+  isActive: z.boolean(),
+});
+const variantBody = variantPatch.extend({
+  attributes: variantPatch.shape.attributes.default({}),
+  isActive: variantPatch.shape.isActive.default(true),
 });
 const searchSchema = z.object({
   q: z.string().trim().max(100).optional(),
@@ -149,7 +158,7 @@ export function catalogRoutes(ctx: Ctx) {
 
   r.patch("/seller/products/:id", ...manage, h(async (req, res) => {
     const p = await assertProduct(req, uuidParam(req, "id"));
-    const b = parse(productBody.partial(), req.body);
+    const b = parse(productPatch.partial(), req.body);
     const row = (await db.query(
       "UPDATE products SET title=COALESCE($2,title), description=COALESCE($3,description), category_id=COALESCE($4,category_id), status=COALESCE($5,status) WHERE id=$1 RETURNING id,title,status",
       [p.id, b.title ?? null, b.description ?? null, b.categoryId ?? null, b.status ?? null],
@@ -186,7 +195,7 @@ export function catalogRoutes(ctx: Ctx) {
 
   r.patch("/seller/variants/:id", ...manage, h(async (req, res) => {
     const v = await assertVariant(req, uuidParam(req, "id"));
-    const b = parse(variantBody.omit({ sku: true }).partial(), req.body);
+    const b = parse(variantPatch.omit({ sku: true }).partial(), req.body);
     const row = (await db.query(
       "UPDATE product_variants SET name=COALESCE($2,name), attributes=COALESCE($3,attributes), price_cents=COALESCE($4,price_cents), is_active=COALESCE($5,is_active) WHERE id=$1 RETURNING id,sku,name,price_cents,is_active",
       [v.id, b.name ?? null, b.attributes ? JSON.stringify(b.attributes) : null, b.priceCents ?? null, b.isActive ?? null],

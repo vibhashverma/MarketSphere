@@ -17,7 +17,7 @@ export default defineConfig({
     { name: "mobile", use: { ...devices["Pixel 7"] }, grep: /@mobile/ },
   ],
   webServer: [
-    { command: "npx tsx --env-file=../../.env src/server.ts", cwd: "../api", url: "http://localhost:4410/healthz", reuseExistingServer: true, env: { WEB_ORIGIN: WEB }, timeout: 60_000 },
+    { command: "npx tsx --env-file-if-exists=../../.env src/server.ts", cwd: "../api", url: "http://localhost:4410/healthz", reuseExistingServer: true, env: { WEB_ORIGIN: WEB }, timeout: 60_000 },
     { command: process.platform === "win32" ? "..\\recommendation\\.venv\\Scripts\\uvicorn app.main:app --port 8410" : "uvicorn app.main:app --port 8410", cwd: "../recommendation", url: "http://localhost:8410/healthz", reuseExistingServer: true, timeout: 60_000 },
     { command: "npx next start -p 3010", url: WEB, reuseExistingServer: true, timeout: 60_000 },
   ],
