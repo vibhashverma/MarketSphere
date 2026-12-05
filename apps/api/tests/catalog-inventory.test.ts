@@ -175,3 +175,18 @@ describe("reporting and notifications", () => {
     expect((await api("post", `/disputes/${d.body.data.id}/messages`, cust.token).send({ body: "thanks" })).status).toBe(409);
   });
 });
+
+describe("partial updates", () => {
+  it("PATCH changes only the supplied fields (schema defaults never overwrite stored values)", async () => {
+    const seller = await makeSeller();
+    const p = await api("post", "/seller/products", seller.token).send({ title: "Keep Me", description: "original text", status: "active" });
+    const v = await api("post", `/seller/products/${p.body.data.id}/variants`, seller.token)
+      .send({ sku: uniq("PAT").toUpperCase(), name: "Std", priceCents: 1000, attributes: { color: "red" }, isActive: false });
+    expect((await api("patch", `/seller/products/${p.body.data.id}`, seller.token).send({ title: "Renamed" })).status).toBe(200);
+    expect((await api("patch", `/seller/variants/${v.body.data.id}`, seller.token).send({ priceCents: 1200 })).status).toBe(200);
+    const prod = (await db.query("SELECT title,description,status FROM products WHERE id=$1", [p.body.data.id])).rows[0];
+    expect(prod).toEqual({ title: "Renamed", description: "original text", status: "active" });
+    const variant = (await db.query("SELECT price_cents,attributes,is_active FROM product_variants WHERE id=$1", [v.body.data.id])).rows[0];
+    expect(variant).toEqual({ price_cents: 1200, attributes: { color: "red" }, is_active: false });
+  });
+});

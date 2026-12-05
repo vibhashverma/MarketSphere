@@ -21,5 +21,10 @@
     "db:seed": "npm run seed -w @marketsphere/api",
     "test:py": "cd apps/recommendation && .venvScriptspython -m pytest -q",
     "docs:er": "node --env-file=.env --import tsx scripts/gen-er.mts"
+  },
+  "overrides": {
+    "next": {
+      "postcss": "^8.5.23"
+    }
   }
 }

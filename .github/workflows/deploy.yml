@@ -1,0 +1,51 @@
+name: Deploy to Azure VM
+
+# Updates the VM created by scripts/azure-deploy.sh. Needs repository secrets AZURE_VM_HOST and AZURE_VM_SSH_KEY.
+on:
+  workflow_run: { workflows: [CI], types: [completed], branches: [main] }  # only after CI passes
+  workflow_dispatch:
+    inputs:
+      ref: { description: "Commit SHA to deploy (an older one = rollback). Empty = latest.", required: false }
+
+concurrency:
+  group: deploy-azure
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Update and rebuild on the VM
+        env:
+          HOST: ${{ secrets.AZURE_VM_HOST }}
+          KEY: ${{ secrets.AZURE_VM_SSH_KEY }}
+          REF: ${{ inputs.ref || github.event.workflow_run.head_sha || github.sha }}
+        run: |
+          if [ -z "$HOST" ] || [ -z "$KEY" ]; then
+            echo "::warning::AZURE_VM_HOST / AZURE_VM_SSH_KEY not set - deployment NOT performed"; exit 0
+          fi
+          [[ "$REF" =~ ^[0-9a-f]{7,40}$ ]] || { echo "::error::ref must be a commit SHA"; exit 1; }
+          umask 077; printf '%s\n' "$KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 "azureuser@$HOST" sudo bash -s -- "$REF" <<'REMOTE'
+          set -euo pipefail
+          cd /opt/marketsphere
+          git fetch -q origin main
+          git checkout -q --detach "$1"
+          DC="docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production"
+          if [ -f docker-compose.demo.yml ]; then DC="$DC -f docker-compose.demo.yml"; fi
+          $DC build
+          mkdir -p /opt/marketsphere-backups
+          $DC exec -T db pg_dump -U marketsphere marketsphere </dev/null | gzip > "/opt/marketsphere-backups/pre-$(date +%Y%m%d%H%M%S).sql.gz"
+          $DC up -d --remove-orphans
+          for i in $(seq 1 30); do
+            if $DC exec -T api node -e "fetch('http://127.0.0.1:4410/readyz').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))" </dev/null; then echo "healthy: $1"; exit 0; fi
+            sleep 5
+          done
+          $DC ps; $DC logs --tail 60 api; exit 1
+          REMOTE
+          rm -f key

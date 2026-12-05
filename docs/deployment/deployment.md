@@ -62,7 +62,13 @@ Design: `edge` network (web, api) and an `internal: true` network (db, redis, re
 * **Restore drill** (`scripts/restore-drill.ps1`, run 2026-11-28): dump → fresh DB → identical row counts for users/products/orders/stock_ledger/audit_logs and payment sum, inventory invariants hold. Output in `evidence/assessment-14-deployment/`.
 * Production restore: stop api/worker → `gunzip -c backup.sql.gz | docker compose exec -T db psql -U marketsphere marketsphere_restored` → verify → swap → start. Quarterly drill recommended. Off-site copy (e.g. object storage with versioning) is **not** configured.
 
-## F. CI/CD (`.github/workflows/ci.yml`, `rollback.yml`)
-Pipeline: typecheck + ruff → API tests (Postgres+Redis services) → Python tests + benchmark → web tests + build → migration validation (apply twice, second is a no-op) → Playwright E2E → security (npm audit, pip-audit, gitleaks, CodeQL) → compose validation + image builds + Trivy → push to GHCR (push events) → **staging** auto-deploy from `develop` → **production** from `main` guarded by a GitHub Environment with required reviewers (manual approval). `scripts/deploy.sh` takes a pre-deploy backup, switches the image tag, health-gates on `/readyz` and **auto-rolls back** to the previous tag; `rollback.yml` is the manual redeploy of any previous tag. Migrations are additive and forward-only so rolling back code is safe for one release; a destructive migration needs a restore-based rollback plan.
+## F. CI/CD (`.github/workflows/ci.yml`, `deploy.yml`)
+CI: typecheck + ruff → API tests (Postgres+Redis services) → Python tests + benchmark → web tests + build → migration validation → Playwright E2E → security (npm audit, pip-audit, gitleaks, CodeQL) → compose validation + image builds (pushed to GHCR on push events) + Trivy on pull requests.
 
-Required GitHub setup (not yet done — no remote): protect `main`/`develop` (PR + 1 approval + CI green + CODEOWNERS), create environments `staging`/`production` with reviewers, secrets `STAGING_SSH_*`, `PRODUCTION_SSH_*`, vars `STAGING_URL`, `PRODUCTION_URL`.
+CD: `deploy.yml` runs after CI succeeds on `main` (or manually), connects to the Azure VM over SSH, checks out that commit, builds on the VM, takes a `pg_dump` backup, restarts and health-checks `/readyz`. **Rollback:** run the workflow manually with an older commit SHA. There is no automatic rollback; migrations are forward-only.
+
+## G. Azure setup (Azure for Students; not yet completed)
+1. Cloud Shell: `DEMO_PAY=true bash azure-deploy.sh <email>` (`scripts/azure-deploy.sh`; override `SIZE`/`REGION` if capacity or policy blocks).
+2. Cloud Shell: `bash azure-github-setup.sh` (`scripts/azure-github-setup.sh`).
+3. GitHub repository secrets: `AZURE_VM_HOST`, `AZURE_VM_SSH_KEY`.
+4. Actions → "Deploy to Azure VM" → Run workflow. Branch protection on `main` is still to be configured.
